@@ -2,119 +2,387 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Merry Christmas · 写实松针飘雪圣诞树</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:#030712;color:#fff9ec;font-family:"Songti SC","Noto Serif SC",Georgia,serif;user-select:none;touch-action:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#030712;color:#fff9ec;font-family:"Songti SC","Noto Serif SC",Georgia,serif;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .bars{position:fixed;inset:0;pointer-events:none;z-index:6}
 .bars::before,.bars::after{content:"";position:fixed;left:0;right:0;height:0;background:#010206;transition:height .75s cubic-bezier(.22,1,.36,1)}
 .bars::before{top:0}.bars::after{bottom:0}
-body.cinema .bars::before,body.cinema .bars::after{height:8.5vh}
+body.cinema .bars::before,body.cinema .bars::after{height:9.5vh}
+.fveil{position:fixed;inset:0;z-index:5;background:#010206;opacity:0;pointer-events:none;transition:opacity .48s ease}
+.fveil.on{opacity:.82}
+.ctitle{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;opacity:0;transform:scale(1.03);transition:opacity 1.1s ease,transform 1.4s ease}
+.ctitle.on{opacity:1;transform:scale(1)}
+.ctitle span{font:11px "PingFang SC",-apple-system,sans-serif;letter-spacing:.42em;color:rgba(255,244,218,.62);text-transform:uppercase}
+.ctitle strong{font:400 clamp(22px,4.6vw,36px)/1.3 "Songti SC","Noto Serif SC",Georgia,serif;letter-spacing:.32em;color:#fff6e2;text-shadow:0 0 26px rgba(248,202,108,.45),0 2px 14px #000}
+.cbar-top,.cbar-bot{position:fixed;left:0;right:0;height:9.5vh;z-index:12;display:flex;align-items:center;padding:0 clamp(14px,3vw,32px);opacity:0;pointer-events:none;transition:opacity .7s ease}
+.cbar-top{top:0;justify-content:space-between}
+.cbar-bot{bottom:0;justify-content:center}
+body.cinema .cbar-top,body.cinema .cbar-bot{opacity:1}
+body.cinema .cbar-top{pointer-events:auto}
+.reel{font:10.5px "PingFang SC",-apple-system,sans-serif;letter-spacing:.26em;color:rgba(255,244,218,.42);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.reel i{width:6px;height:6px;border-radius:50%;background:#e05a47;box-shadow:0 0 8px #e05a47;display:inline-block;animation:rec 2.2s ease-in-out infinite}
+@keyframes rec{0%,100%{opacity:.9}50%{opacity:.22}}
+.cmini{display:flex;align-items:center;gap:6px;opacity:.64;transition:opacity .3s;flex-wrap:wrap;justify-content:flex-end}
+.cmini:hover{opacity:1}
+.cmini button{border:1px solid rgba(255,244,218,.14);background:rgba(255,255,255,.045);color:rgba(255,248,232,.86);font:11px "PingFang SC",-apple-system,sans-serif;letter-spacing:.04em;padding:4px 9px;border-radius:99px;cursor:pointer;transition:background .2s,border-color .2s;white-space:nowrap}
+.cmini button:hover{background:rgba(255,255,255,.13);border-color:rgba(255,240,205,.38)}
+.cmini button.o{border-color:var(--a,#f5d08a);color:#fff;background:rgba(245,208,138,.18);background:color-mix(in srgb,var(--a,#f5d08a) 22%,transparent)}
+.csub{font:clamp(12.5px,2.2vw,15.5px)/1.5 "Songti SC","Noto Serif SC",Georgia,serif;letter-spacing:.22em;color:rgba(255,248,232,.88);text-shadow:0 1px 10px rgba(0,0,0,.95);text-align:center;opacity:0;transform:translateY(4px);transition:opacity 1s ease,transform 1s ease;max-width:86vw}
+.csub.on{opacity:1;transform:translateY(0)}
+body.cinema .t{opacity:0;pointer-events:none}
+body.cinema .d{opacity:0;transform:translateX(-50%) translateY(22px);pointer-events:none}
+body.cinema .p{opacity:0 !important}
 .p{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:8;font:11.5px "PingFang SC",-apple-system,sans-serif;letter-spacing:.12em;color:rgba(255,248,232,.76);background:rgba(5,9,18,.52);border:1px solid rgba(255,240,205,.18);backdrop-filter:blur(10px);padding:5px 14px;border-radius:99px;pointer-events:none;white-space:nowrap;transition:opacity .8s,transform .8s}
-body.cinema .p{top:calc(8.5vh + 10px)}
 .t{position:fixed;inset:auto 0 74px;text-align:center;z-index:7;pointer-events:none;transition:bottom .7s cubic-bezier(.22,1,.36,1),opacity 1.1s ease}
-body.cinema .t{bottom:calc(8.5vh + 60px)}
 body.hud-hide .t{bottom:32px}
-body.cinema.hud-hide .t{bottom:calc(8.5vh + 18px)}
-.t b,.x em{display:block;font:italic 700 clamp(32px,7vw,52px)/1.12 "Snell Roundhand","Brush Script MT","Playfair Display",Georgia,cursive;background:linear-gradient(180deg,#fffdf6 0%,#ffe5ad 58%,#d69838 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(248,202,108,.45)) drop-shadow(0 3px 12px rgba(0,0,0,.95))}
-.t b,.t s{pointer-events:auto;cursor:pointer}
-.t s{display:block;text-decoration:none;margin-top:5px;font:14px "Songti SC","Noto Serif SC",serif;letter-spacing:.28em;color:var(--a,#f5d08a);text-shadow:0 0 12px rgba(248,202,108,.42),0 2px 10px #000}
-.d{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:9;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 11px;border-radius:99px;background:rgba(7,11,22,.66);border:1px solid rgba(255,240,205,.22);backdrop-filter:blur(14px);box-shadow:0 12px 34px rgba(0,0,0,.6);max-width:96vw;transition:opacity .65s ease,transform .65s cubic-bezier(.22,1,.36,1),bottom .65s ease}
-body.cinema .d{bottom:calc(8.5vh + 10px)}
+.t b,.x em,.prem em{display:block;font:400 clamp(44px,8.8vw,74px)/1.18 "Great Vibes","Snell Roundhand","Cormorant Garamond",Georgia,cursive;font-style:normal;letter-spacing:.01em;padding:.08em .32em;color:transparent}
+.prem em{font-size:clamp(46px,9vw,76px)}
+.t b,#to{pointer-events:auto;cursor:pointer}
+#to{display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;margin-top:2px;font:500 13.5px "Cormorant Garamond","Songti SC","Noto Serif SC",serif;letter-spacing:.30em;color:var(--a,#f5d08a);text-shadow:0 0 12px rgba(248,202,108,.42),0 2px 10px #000}
+#to::before,#to::after{content:"";width:22px;height:1px;background:linear-gradient(90deg,transparent,var(--a,#f5d08a),transparent);opacity:.7}
+.d{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:9;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 11px;border-radius:99px;background:rgba(7,11,22,.62);border:1px solid rgba(255,244,220,.16);backdrop-filter:blur(16px);box-shadow:0 14px 36px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,248,232,.12);max-width:96vw;transition:opacity .65s ease,transform .65s cubic-bezier(.22,1,.36,1),bottom .65s ease}
 body.hud-hide .d{opacity:0;transform:translateX(-50%) translateY(18px);pointer-events:none}
-.b{border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff8ec;font:11.5px "PingFang SC",-apple-system,sans-serif;padding:5px 9px;border-radius:99px;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .25s,border-color .25s,box-shadow .25s,transform .15s}
-.b:hover{background:rgba(255,255,255,.14);border-color:rgba(255,240,205,.38)}
+.b{border:1px solid rgba(255,248,232,.11);background:rgba(255,255,255,.04);color:rgba(255,248,236,.9);font:11.5px "PingFang SC",-apple-system,sans-serif;letter-spacing:.04em;padding:5px 9.5px;border-radius:99px;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .25s,border-color .25s,box-shadow .25s,color .25s,transform .15s}
+.b:hover{background:rgba(255,255,255,.12);border-color:rgba(255,242,212,.34);color:#fff}
 .b:active{transform:scale(.95)}
-.b.o{background:rgba(245,208,138,.26);border-color:var(--a,#f5d08a);color:#fff;box-shadow:0 0 12px rgba(245,208,138,.28)}
-.k{width:22px;height:22px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-.k i{width:10px;height:10px;border-radius:50%;display:block;box-shadow:0 0 7px currentColor}
-@media(max-width:780px){.d{flex-wrap:wrap;border-radius:20px;width:min(94vw,450px);padding:7px 8px;gap:5px 4px}.b{font-size:10.5px;padding:4px 7.5px}.k{width:22px;height:22px;padding:0}.t{bottom:124px}body.cinema .t{bottom:calc(8.5vh + 108px)}}
+.b.o{background:rgba(245,208,138,.22);background:color-mix(in srgb,var(--a,#f5d08a) 22%,transparent);border-color:var(--a,#f5d08a);color:#fff;box-shadow:0 0 14px rgba(245,208,138,.26),0 0 14px color-mix(in srgb,var(--a,#f5d08a) 26%,transparent)}
+.k{width:30px;height:30px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.k i{width:12px;height:12px;border-radius:50%;display:block;box-shadow:0 0 7px currentColor}
+@media(max-width:780px){.d{flex-wrap:wrap;border-radius:20px;width:min(94vw,450px);padding:7px 8px;gap:5px 4px}.b{font-size:10.5px;padding:4px 7.5px}.k{width:28px;height:28px;padding:0}.t{bottom:124px}.reel{display:none}}
 @media(max-width:460px){.t{bottom:146px}}
-.m{position:fixed;inset:0;z-index:20;background:rgba(2,4,12,.76);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:18px}
+.m{position:fixed;inset:0;z-index:20;background:rgba(2,4,12,.76);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:18px;touch-action:pan-y pinch-zoom}
 .m.o{display:flex;animation:mf .35s ease}
 @keyframes mf{from{opacity:0}to{opacity:1}}
-.x{width:min(92vw,390px);background:radial-gradient(circle at top,rgba(26,32,54,.96),rgba(9,12,24,.98));border:1px solid rgba(248,212,134,.42);border-radius:22px;padding:24px 22px;box-shadow:0 28px 72px rgba(0,0,0,.88),inset 0 1px 0 rgba(255,245,215,.18);font-family:"PingFang SC",-apple-system,sans-serif;text-align:center}
-.x h3{font-size:16px;letter-spacing:.12em;margin-bottom:10px;color:#fff6e6}
+.x{position:relative;width:min(92vw,404px);max-height:92vh;overflow:auto;background:radial-gradient(circle at 50% -10%,var(--cb1,#1c233a),var(--cb2,#090d1a) 75%);background:radial-gradient(circle at 50% -10%,color-mix(in srgb,var(--a,#f5d08a) 16%,var(--cb1,#1c233a)),var(--cb2,#090d1a) 72%);border:1px solid rgba(248,212,134,.36);border-color:color-mix(in srgb,var(--a,#f5d08a) 44%,transparent);border-radius:22px;padding:28px 26px 24px;box-shadow:0 28px 76px rgba(0,0,0,.88),inset 0 1px 0 rgba(255,248,228,.22);box-shadow:0 28px 76px rgba(0,0,0,.88),0 0 42px color-mix(in srgb,var(--a,#f5d08a) 12%,transparent),inset 0 1px 0 rgba(255,248,228,.22);font-family:"PingFang SC",-apple-system,sans-serif;text-align:center;touch-action:pan-y pinch-zoom}
+.x::before{content:"";position:absolute;inset:9px;border-radius:14px;border:1px solid rgba(248,212,134,.2);border-color:color-mix(in srgb,var(--a,#f5d08a) 24%,transparent);pointer-events:none}
+.x h3{font-size:16px;letter-spacing:.14em;margin-bottom:10px;color:#fff6e6}
 .x label{display:block;text-align:left;font-size:11.5px;color:rgba(255,255,255,.68);margin:8px 0 4px}
-.x input,.x textarea{width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:13px inherit;outline:0;resize:none;transition:border-color .2s}
+.x input,.x textarea{width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;font:16px "PingFang SC",-apple-system,sans-serif;outline:0;resize:none;transition:border-color .2s;user-select:text;-webkit-user-select:text}
 .x input:focus,.x textarea:focus{border-color:var(--a,#f5d08a)}
-.x em{font-size:34px;margin:6px 0}
-.x p{font:14px/1.9 "Songti SC","Noto Serif SC",serif;white-space:pre-wrap;padding:14px 6px;margin:10px 0;border-block:1px solid rgba(255,240,205,.18);color:#fff8ec}
-.fr{text-align:right;font-size:12px;letter-spacing:.16em;color:rgba(255,236,198,.82);margin-bottom:12px}
-.r{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.x em{font-size:clamp(34px,6.5vw,44px);margin:4px 0 2px}
+.card-kicker{font-size:10.5px;letter-spacing:.28em;color:var(--a,#f5d08a);opacity:.86}
+.card-to{color:var(--a,#f5d08a);letter-spacing:.22em;font:500 14px "Cormorant Garamond","Songti SC","Noto Serif SC",serif;margin-top:2px}
+.card-sep{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 6px;width:72%;color:var(--a,#f5d08a);font-size:10px;opacity:.72}
+.card-sep::before,.card-sep::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--a,#f5d08a),transparent);opacity:.55}
+.x p{font:14.5px/1.98 "Songti SC","Noto Serif SC",serif;letter-spacing:.04em;white-space:pre-wrap;padding:12px 8px 16px;margin:4px 0 10px;border-bottom:1px solid rgba(255,240,205,.15);border-bottom-color:color-mix(in srgb,var(--a,#f5d08a) 22%,transparent);color:#fff8ec;user-select:text;-webkit-user-select:text}
+.fr{text-align:right;font:12.5px "Cormorant Garamond","Songti SC","Noto Serif SC",serif;letter-spacing:.20em;color:rgba(255,238,205,.84);margin-bottom:14px;padding-right:4px}
+.r{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.prem{position:fixed;inset:0;z-index:25;background:radial-gradient(circle at center,rgba(12,18,36,.86),rgba(2,4,10,.96));backdrop-filter:blur(14px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;cursor:pointer;transition:opacity .7s ease}
+.prem.o{display:flex}
+.prem small{font:11px "PingFang SC",-apple-system,sans-serif;letter-spacing:.38em;color:rgba(255,244,218,.58);text-transform:uppercase}
+.prem .pt{font:16px "Songti SC","Noto Serif SC",serif;letter-spacing:.26em;color:var(--a,#f5d08a)}
+.prem .pb{margin-top:10px;padding:10px 26px;border-radius:99px;border:1px solid rgba(245,208,138,.58);background:rgba(245,208,138,.18);color:#fff9ec;font:13px "PingFang SC",-apple-system,sans-serif;letter-spacing:.16em;box-shadow:0 0 28px rgba(245,208,138,.28);cursor:pointer;transition:transform .2s,background .2s}
+.prem .pb:hover{background:rgba(245,208,138,.32);transform:scale(1.03)}
+.toast{position:fixed;top:calc(9.5vh + 14px);left:50%;transform:translateX(-50%) translateY(-8px);z-index:28;background:rgba(12,18,32,.9);border:1px solid rgba(245,208,138,.45);color:#fff6e2;font:12px "PingFang SC",-apple-system,sans-serif;letter-spacing:.08em;padding:7px 16px;border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#040814;color:#ffecc8;font:14px "PingFang SC",sans-serif;text-align:center;padding:24px;z-index:30}
+
+/* ===== 标题：流光 + 呼吸辉光 + 星芒 ===== */
+.t b,.x em,.prem em{
+  position:relative;
+  background:
+    linear-gradient(100deg,transparent 41%,rgba(255,255,255,0) 44%,rgba(255,253,240,.96) 50%,rgba(255,255,255,0) 56%,transparent 59%) 100% 0/300% 100% no-repeat,
+    linear-gradient(180deg,#fffdf6 0%,#ffe5ad 58%,#d69838 100%);
+  -webkit-background-clip:text;background-clip:text;
+  animation:tsweep 6.5s cubic-bezier(.45,.05,.3,1) infinite,tglow 3.6s ease-in-out infinite alternate;
+}
+.t b{animation:tsweep 6.5s cubic-bezier(.45,.05,.3,1) infinite,tglow 3.6s ease-in-out infinite alternate,tfloat 7s ease-in-out infinite}
+@keyframes tsweep{
+  0%{background-position:100% 0,0 0}
+  38%{background-position:0% 0,0 0}
+  100%{background-position:0% 0,0 0}
+}
+@keyframes tglow{
+  from{filter:drop-shadow(0 0 14px rgba(248,202,108,.34)) drop-shadow(0 0 3px rgba(255,240,200,0)) drop-shadow(0 3px 12px rgba(0,0,0,.95))}
+  to{filter:drop-shadow(0 0 30px rgba(255,214,130,.78)) drop-shadow(0 0 7px rgba(255,240,200,.5)) drop-shadow(0 3px 12px rgba(0,0,0,.95))}
+}
+@keyframes tfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.tsp{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.tsp i{
+  position:absolute;left:50%;top:50%;
+  width:calc(17px*var(--s,1));height:calc(17px*var(--s,1));
+  background:linear-gradient(135deg,#fff 20%,var(--a,#ffe29b));
+  clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%);
+  transform:translate(-50%,-50%) scale(0);opacity:0;
+  animation:tstar var(--d,3s) ease-in-out var(--l,0s) infinite;
+}
+.tsp i.o{clip-path:circle(50%);width:calc(5px*var(--s,1));height:calc(5px*var(--s,1));background:#fff6dc}
+@keyframes tstar{
+  0%{transform:translate(-50%,-50%) scale(0) rotate(0deg);opacity:0}
+  40%{transform:translate(-50%,-50%) scale(1) rotate(45deg);opacity:1}
+  100%{transform:translate(-50%,-50%) scale(0) rotate(120deg);opacity:0}
+}
+body.cinema .t b,body.cinema .tsp i{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+  .reel i,.t b,.x em,.prem em,.m.o{animation:none}
+  .tsp{display:none}
+}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div class="fveil" id="fveil"></div>
 <div class="bars"></div>
-<div class="p" id="p">点击夜空放烟花 · 拖拽 3D 环绕 · 滚轮推拉景深 · 双击切换形态</div>
-<div class="t"><b id="th">Merry Christmas</b><s id="to"></s></div>
+<div class="ctitle" id="ctitle"><span>A WINTER NIGHT</span><strong id="ctTo"></strong></div>
+<div class="cbar-top">
+  <div class="reel"><i></i>DEC 25 · WINTER REEL</div>
+  <div class="cmini" id="cmini">
+    <button data-ca="mu" id="cmMu">♪ 音乐</button>
+    <button data-ca="rp">↺ 重播</button>
+    <button data-ca="fw">✧ 烟花</button>
+    <button data-ca="sh">↗ 分享首映</button>
+    <button data-ca="ex">✕ 退出影院</button>
+  </div>
+</div>
+<div class="cbar-bot"><div class="csub" id="csub"></div></div>
+<div class="p" id="p">点击夜空放烟花 · 拖拽 3D 环绕 · 滚轮 / 双指缩放 · 双击切换形态</div>
+<div class="t"><b id="th">Merry Christmas</b><span id="to"></span></div>
 <div class="d" id="dk"></div>
 <div class="m" id="m"><div class="x" id="mb"></div></div>
+<div class="prem" id="prem">
+  <small>A WINTER NIGHT · PREMIERE</small>
+  <em>Merry Christmas</em>
+  <div class="pt" id="premTo"></div>
+  <button class="pb" id="premGo">▶ 轻触开启圣诞微电影</button>
+</div>
+<div class="toast" id="toast"></div>
 <div class="err" id="err">当前浏览器暂不支持 WebGL 渲染，请使用新版 Chrome / Safari / Edge 打开。</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-(()=>{
+window.__boot=()=>{
 const Q=new URLSearchParams(location.search),$=i=>document.getElementById(i);
 const V=$("c"),{sin:Sn,cos:Cs,pow:Pw,exp:Ex,abs:Ab,min:Mn,max:Mx,sqrt:Sq,random:rn}=Math,P=Math.PI*2;
+const RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-// 4 套写实电影冬夜调色主题
 const THEMES=[
-  {accent:"#f5d08a",swatch:"#f5c85b",skyTop:[.011,.022,.058],skyMid:[.030,.068,.142],skyBot:[.016,.036,.078],aur1:[.12,.38,.72],aur2:[.78,.56,.26],pineDark:[.022,.092,.048],pineLight:[.095,.30,.145],snowTint:[.78,.86,.95],warm:[1.0,.78,.34],garland:[1.0,.88,.50],orbs:[0xb81d2c,0xd99b26,0xe8dcc8]},
-  {accent:"#ffb3ce",swatch:"#ff94b8",skyTop:[.028,.014,.060],skyMid:[.105,.046,.155],skyBot:[.042,.020,.072],aur1:[.60,.22,.66],aur2:[.88,.50,.62],pineDark:[.12,.045,.088],pineLight:[.40,.15,.28],snowTint:[.92,.82,.88],warm:[1.0,.74,.82],garland:[1.0,.88,.76],orbs:[0xf2dce8,0xd9487b,0x9e5cd9]},
-  {accent:"#8ae2ff",swatch:"#6cd6ff",skyTop:[.008,.022,.064],skyMid:[.028,.095,.195],skyBot:[.014,.044,.095],aur1:[.14,.46,.82],aur2:[.48,.78,.94],pineDark:[.028,.105,.155],pineLight:[.11,.32,.44],snowTint:[.78,.90,.98],warm:[.78,.92,1.0],garland:[.88,.96,1.0],orbs:[0xdbeeff,0x2a7ae2,0x3bc29a]},
-  {accent:"#ffe29b",swatch:"#ffe29b",skyTop:[.018,.014,.022],skyMid:[.085,.058,.030],skyBot:[.028,.020,.012],aur1:[.62,.42,.16],aur2:[.88,.72,.38],pineDark:[.065,.052,.024],pineLight:[.25,.19,.085],snowTint:[.90,.85,.76],warm:[1.0,.85,.44],garland:[1.0,.93,.66],orbs:[0xd9a844,0xb86d1c,0xede4d0]}
+  {name:"经典暖金",accent:"#f5d08a",swatch:"#f5c85b",cardBg:["#1d243b","#090d1a"],gifts:[0x9e1b28,0x1d563c,0xdcd1bc],skyTop:[.011,.022,.058],skyMid:[.030,.068,.142],skyBot:[.016,.036,.078],aur1:[.12,.38,.72],aur2:[.78,.56,.26],pineDark:[.022,.092,.048],pineLight:[.095,.30,.145],snowTint:[.78,.86,.95],warm:[1.0,.78,.34],garland:[1.0,.88,.50],orbs:[0xb81d2c,0xd99b26,0xe8dcc8]},
+  {name:"粉紫星梦",accent:"#ffb3ce",swatch:"#ff94b8",cardBg:["#2c1938","#0d0717"],gifts:[0xb83868,0x6a3ea3,0xf0dce8],skyTop:[.028,.014,.060],skyMid:[.105,.046,.155],skyBot:[.042,.020,.072],aur1:[.60,.22,.66],aur2:[.88,.50,.62],pineDark:[.12,.045,.088],pineLight:[.40,.15,.28],snowTint:[.92,.82,.88],warm:[1.0,.74,.82],garland:[1.0,.88,.76],orbs:[0xf2dce8,0xd9487b,0x9e5cd9]},
+  {name:"冰蓝极光",accent:"#8ae2ff",swatch:"#6cd6ff",cardBg:["#122940","#06101d"],gifts:[0x1d4f8a,0x257d76,0xdceeff],skyTop:[.008,.022,.064],skyMid:[.028,.095,.195],skyBot:[.014,.044,.095],aur1:[.14,.46,.82],aur2:[.48,.78,.94],pineDark:[.028,.105,.155],pineLight:[.11,.32,.44],snowTint:[.78,.90,.98],warm:[.78,.92,1.0],garland:[.88,.96,1.0],orbs:[0xdbeeff,0x2a7ae2,0x3bc29a]},
+  {name:"香槟鎏金",accent:"#ffe29b",swatch:"#ffe29b",cardBg:["#2b2217","#0e0b07"],gifts:[0x8c5a18,0x3c2c1b,0xe8dec8],skyTop:[.018,.014,.022],skyMid:[.085,.058,.030],skyBot:[.028,.020,.012],aur1:[.62,.42,.16],aur2:[.88,.72,.38],pineDark:[.065,.052,.024],pineLight:[.25,.19,.085],snowTint:[.90,.85,.76],warm:[1.0,.85,.44],garland:[1.0,.93,.66],orbs:[0xd9a844,0xb86d1c,0xede4d0]}
 ];
+
+const DEF_TO="想见的人",DEF_FR="一直想见你的人",DEF_MSG="愿这棵由漫天星光旋绕而成的松针圣诞树，\n在冬夜飘雪中一闪一闪地，\n把所有温柔与祝福送到你身边。";
+const encodeShare=(th,to,fr,msg,forCinema)=>{
+  const bytes=[];
+  const pushStr=s=>{
+    const str=String(s).slice(0,127);
+    let ascii=true;
+    for(let i=0;i<str.length;i++)if(str.charCodeAt(i)>127){ascii=false;break;}
+    if(ascii){
+      bytes.push(str.length|128);
+      for(let i=0;i<str.length;i++)bytes.push(str.charCodeAt(i));
+    }else{
+      bytes.push(str.length);
+      for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);bytes.push(c&255,c>>8);}
+    }
+  };
+  let flags=(th&3)|(forCinema?4:0);
+  if(to!==DEF_TO)flags|=8;
+  if(fr!==DEF_FR)flags|=16;
+  if(msg!==DEF_MSG)flags|=32;
+  bytes.push(flags);
+  if(flags&8)pushStr(to);
+  if(flags&16)pushStr(fr);
+  if(flags&32)pushStr(msg);
+  let bin="";
+  for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]^(90^((i*37+19)&255)));
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+};
+const decodeShare=tok=>{
+  if(!tok)return null;
+  try{
+    let b64=tok.replace(/-/g,"+").replace(/_/g,"/");
+    while(b64.length&3)b64+="=";
+    const bin=atob(b64),bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)^(90^((i*37+19)&255));
+    if(!bytes.length)return null;
+    let p=0;
+    const flags=bytes[p++];
+    const readStr=()=>{
+      if(p>=bytes.length)throw 0;
+      const h=bytes[p++],ascii=!!(h&128),len=h&127;
+      let out="";
+      if(ascii){
+        if(p+len>bytes.length)throw 0;
+        for(let i=0;i<len;i++)out+=String.fromCharCode(bytes[p++]);
+      }else{
+        if(p+len*2>bytes.length)throw 0;
+        for(let i=0;i<len;i++){const lo=bytes[p++],hi=bytes[p++];out+=String.fromCharCode(lo|(hi<<8));}
+      }
+      return out;
+    };
+    const th=flags&3,cinema=flags&4?1:0;
+    const to=flags&8?readStr():DEF_TO;
+    const fr=flags&16?readStr():DEF_FR;
+    const msg=flags&32?readStr():DEF_MSG;
+    return{th,cinema,to,fr,msg};
+  }catch(e){return null;}
+};
+
+let savedTok="";
+try{savedTok=sessionStorage.getItem("mc_g")||"";}catch(e){}
+const hasLegacyParams=Q.has("to")||Q.has("from")||Q.has("msg")||Q.has("theme")||Q.has("cinema");
+const gData=decodeShare(Q.get("g"))||(!hasLegacyParams?decodeShare(savedTok):null);
+const isCinemaLink=gData?!!gData.cinema:Q.get("cinema")==="1";
 
 const m0={tree:0,heart:1,galaxy:2,gift:3}[Q.get("mode")]||0;
 const ln0=Q.get("lanterns")==="1"?1:0;
 const S={
-  th:Mn(3,Mx(0,+Q.get("theme")||0)),
+  th:gData?gData.th:Mn(3,Mx(0,+Q.get("theme")||0)),
   md:m0,
-  to:Q.get("to")||"想见的人",
-  fr:Q.get("from")||"一直想见你的人",
-  msg:Q.get("msg")||"愿这棵由漫天星光旋绕而成的松针圣诞树，\n在冬夜飘雪中一闪一闪地，\n把所有温柔与祝福送到你身边。",
-  ry:.36,rx:.11,vy:0,zm:1,targetZm:1,
+  to:gData?gData.to:(Q.get("to")||DEF_TO),
+  fr:gData?gData.fr:(Q.get("from")||DEF_FR),
+  msg:gData?gData.msg:(Q.get("msg")||DEF_MSG),
+  ry:.36,rx:.11,vy:0,zm:1,targetZm:1,lookY:.04,targetLookY:.04,
   dr:0,mv:0,lx:0,ly:0,lt:0,
   mc:[0,m0===1?1:0,m0===2?1:0,m0===3?1:0],
-  ld:0,ldT:0,ln:ln0,lnC:ln0,mu:0,cinema:0,
+  ld:0,ldT:0,ln:ln0,lnC:ln0,lnSave:ln0,mu:0,cinema:0,premHold:isCinemaLink?1:0,
   shake:0,flash:0,audioEnergy:0,
-  assemble:0,starBurstDone:false,idleTimer:0
+  assemble:0,starBurstDone:false,idleTimer:0,cinemaMix:0,cinemaTime:0,cinemaAct:-1,lastInteract:-10,cTimers:[],subIdx:0,
+  gt2:0,fwTimer:0,pinch:0,lost:0,cMusic:0,cap:2,blurPasses:2,fpsAcc:0,fpsN:0,toastTimer:0
 };
+if(Q.has("g")||hasLegacyParams){
+  try{sessionStorage.setItem("mc_g",encodeShare(S.th,S.to,S.fr,S.msg,isCinemaLink));}catch(e){}
+  if(location.protocol!=="file:"){
+    try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}
+  }
+}
 
-$("dk").innerHTML=THEMES.map((t,i)=>`<button class="b k" data-t="${i}" title="切换主题"><i style="background:${t.swatch};color:${t.swatch}"></i></button>`).join("")+
-  ["m:1:♥ 爱心","m:2:✦ 星河","m:3:❖ 拆礼盒","a:1:✧ 烟花","a:2:✺ 花灯","a:6:↺ 重播","a:3:✎ 定制","a:4:♪ 音乐","a:5:🎬 影院"].map(s=>{
+$("dk").innerHTML=THEMES.map((t,i)=>`<button class="b k" data-t="${i}" title="切换主题：${t.name}" aria-label="切换主题：${t.name}"><i style="background:${t.swatch};color:${t.swatch}"></i></button>`).join("")+
+  ["m:1:♥ 爱心","m:2:✦ 星河","m:3:❖ 拆礼盒","a:1:✧ 烟花","a:6:↺ 重播","a:3:✎ 定制","a:4:♪ 音乐","a:5:◈ 影院"].map(s=>{
     const[k,v,l]=s.split(":");return`<button class="b" data-${k}="${v}">${l}</button>`;
   }).join("");
 
 const sy=()=>{
-  document.documentElement.style.setProperty("--a",THEMES[S.th].accent);
+  const T=THEMES[S.th];
+  document.documentElement.style.setProperty("--a",T.accent);
+  document.documentElement.style.setProperty("--cb1",T.cardBg[0]);
+  document.documentElement.style.setProperty("--cb2",T.cardBg[1]);
   $("to").textContent="To  "+S.to;
   document.body.classList.toggle("cinema",!!S.cinema);
+  const cm=$("cmMu");if(cm)cm.classList.toggle("o",!!S.mu);
   for(const e of $("dk").children){
     const d=e.dataset;
-    e.classList.toggle("o",d.t?+d.t===S.th:d.m?+d.m===S.md:d.a==="2"?!!S.ln:d.a==="4"?!!S.mu:d.a==="5"?!!S.cinema:false);
+    e.classList.toggle("o",d.t?+d.t===S.th:d.m?+d.m===S.md:d.a==="4"?!!S.mu:d.a==="5"?!!S.cinema:false);
   }
 };
 sy();
 
+const showToast=(msg,dur)=>{
+  const el=$("toast");if(!el)return;
+  el.textContent=msg;el.classList.add("on");
+  clearTimeout(S.toastTimer);
+  S.toastTimer=setTimeout(()=>el.classList.remove("on"),dur||2800);
+};
+
+// 一键生成紧凑加密「专属影院首映链接」，不在地址栏暴露定制明文
+const buildShareURL=forCinema=>{
+  const tok=encodeShare(S.th,S.to,S.fr,S.msg,!!forCinema);
+  const base=(location.origin&&location.origin!=="null"?location.origin+location.pathname:location.href.split("?")[0]);
+  return base+"?g="+tok;
+};
+const syncURL=()=>{
+  try{sessionStorage.setItem("mc_g",encodeShare(S.th,S.to,S.fr,S.msg,false));}catch(e){}
+};
+const copyPremiereLink=()=>{
+  if(location.protocol==="file:"){
+    showToast("本地 file:// 链接无法发给好友，请部署到线上静态网址后再复制分享",4200);
+    return;
+  }
+  const url=buildShareURL(true);
+  const done=()=>showToast("✓ 已复制专属短链接，发给好友即可观看");
+  const fallback=()=>{
+    try{
+      const ta=document.createElement("textarea");
+      ta.value=url;ta.style.cssText="position:fixed;opacity:0;top:-99px";
+      document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");
+      document.body.removeChild(ta);if(ok)done();else window.prompt("请长按或复制以下专属首映链接：",url);
+    }catch(e){window.prompt("请长按或复制以下专属首映链接：",url);}
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(done).catch(fallback);
+  }else fallback();
+};
+
 const ec=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const cl=()=>$("m").classList.remove("o");
+const cleanupSparkles=root=>{if(!root)return;root.querySelectorAll(".tsp").forEach(b=>{if(b._cleanup)b._cleanup();});};
+const cl=()=>{cleanupSparkles($("mb"));$("m").classList.remove("o");};
 const bumpHud=()=>{
   document.body.classList.remove("hud-hide");
   clearTimeout(S.idleTimer);
   S.idleTimer=setTimeout(()=>{if(!$("m").classList.contains("o"))document.body.classList.add("hud-hide");},7500);
 };
 bumpHud();
+// ===== 标题星芒：从字形像素里采样位置，让星星正好落在笔画上 =====
+function sparkleTitle(el,n){
+  if(!el||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  n=n||14;
+  if(el._spCleanup)el._spCleanup();
+  const txt=el.dataset.txt||(el.dataset.txt=el.textContent.trim());
+  const old=el.querySelector(".tsp");if(old){if(old._cleanup)old._cleanup();old.remove();}
+  const box=document.createElement("span");
+  box.className="tsp";box.setAttribute("aria-hidden","true");
+  el.appendChild(box);
+  let pts=[],alive=true,ro=null;
+  const place=s=>{
+    if(!pts.length)return;
+    const p=pts[(Math.random()*pts.length)|0];
+    s.style.left=p[0]+"%";s.style.top=p[1]+"%";
+    s.style.setProperty("--s",(.55+Math.random()*.95).toFixed(2));
+  };
+  const sample=()=>{
+    if(!alive||!el.isConnected)return;
+    const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
+    const cs=getComputedStyle(el),sc=.5;
+    const cv=document.createElement("canvas");
+    cv.width=Math.ceil(w*sc);cv.height=Math.ceil(h*sc);
+    const x=cv.getContext("2d",{willReadFrequently:true});
+    x.scale(sc,sc);
+    x.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    x.textAlign="center";x.textBaseline="middle";x.fillStyle="#000";
+    x.fillText(txt,w/2,h/2);
+    const d=x.getImageData(0,0,cv.width,cv.height).data;
+    pts=[];
+    for(let py=0;py<cv.height;py+=2)for(let px=0;px<cv.width;px+=2){
+      if(d[(py*cv.width+px)*4+3]>140)pts.push([px/cv.width*100,py/cv.height*100]);
+    }
+    box.querySelectorAll("i").forEach(place);
+  };
+  for(let i=0;i<n;i++){
+    const s=document.createElement("i");
+    if(i%3===2)s.className="o";
+    s.style.setProperty("--d",(2.2+Math.random()*1.8).toFixed(2)+"s");
+    s.style.setProperty("--l",(Math.random()*3).toFixed(2)+"s");
+    s.addEventListener("animationiteration",()=>place(s));
+    box.appendChild(s);
+  }
+  sample();
+  if(window.ResizeObserver){ro=new ResizeObserver(sample);ro.observe(el);}
+  else addEventListener("resize",sample);
+  const cleanup=()=>{
+    alive=false;
+    if(ro){ro.disconnect();ro=null;}
+    else removeEventListener("resize",sample);
+    delete el._spCleanup;
+  };
+  el._spCleanup=cleanup;
+  box._cleanup=cleanup;
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sample);
+}
+sparkleTitle($("th"),16);
 
-// ============ 电影级 Web Audio 音乐与空间音效引擎 ============
+// ============ Web Audio 音乐、冬夜微风环境底噪与空间音效引擎 ============
 let ac=0,mt=0,gt=0;
 const AudioEngine=(()=>{
-  let mg=0,dry=0,wet=0,sfxBus=0,analyser=0,freqBuf=null;
-  let idx=0,nextT=0,beatPos=0,lastBar=-1,padNodes=[];
+  let mg=0,dry=0,wet=0,sfxBus=0,windGain=0,analyser=0,freqBuf=null;
+  let fwNoiseBufs=[],fwNoiseIdx=0,toggleSeq=0,userMuted=false;
+  let idx=0,nextT=0,beatPos=0,lastBar=-1;
   const BPM=116,BEAT=60/BPM;
   const m2f=n=>440*Math.pow(2,(n-69)/12);
   const MEL=[
@@ -155,6 +423,41 @@ const AudioEngine=(()=>{
     mg.connect(analyser);sfxBus.connect(analyser);
     analyser.connect(comp);comp.connect(ac.destination);
     dry._conv=conv;
+
+    // 合成极轻柔的立体声冬夜微风环境底噪（带缓慢呼吸 LFO，增强影院空气感）
+    const wLen=Math.floor(ac.sampleRate*4),wBuf=ac.createBuffer(2,wLen,ac.sampleRate),xf=Math.floor(ac.sampleRate*.3);
+    for(let ch=0;ch<2;ch++){
+      const d=wBuf.getChannelData(ch);let b0=0,b1=0,b2=0;
+      for(let i=0;i<wLen;i++){
+        const w=Math.random()*2-1;
+        b0=.996*b0+w*.045;b1=.985*b1+w*.05;b2=.95*b2+w*.04;
+        d[i]=(b0+b1+b2)*.55;
+      }
+      for(let i=0;i<xf;i++){const k=i/xf;d[i]=d[i]*k+d[wLen-xf+i]*(1-k);}
+    }
+    const wSrc=ac.createBufferSource();wSrc.buffer=wBuf;wSrc.loop=true;wSrc.loopStart=0;wSrc.loopEnd=(wLen-xf)/ac.sampleRate;
+    const wFilt=ac.createBiquadFilter();wFilt.type="bandpass";wFilt.frequency.value=360;wFilt.Q.value=.75;
+    const lfo=ac.createOscillator(),lfoG=ac.createGain();
+    lfo.frequency.value=.11;lfoG.gain.value=150;
+    lfo.connect(lfoG);lfoG.connect(wFilt.frequency);
+    windGain=ac.createGain();windGain.gain.value=.0001;
+    wSrc.connect(wFilt);wFilt.connect(windGain);windGain.connect(comp);
+    wSrc.start();lfo.start();
+
+    // 预生成 2 份烟花爆裂噪声 Buffer 供复用，避免每次放烟花在主线程分配计算
+    const fwLen=Math.floor(ac.sampleRate*.55);
+    fwNoiseBufs=[0,1].map(()=>{
+      const b=ac.createBuffer(1,fwLen,ac.sampleRate),d=b.getChannelData(0);
+      for(let i=0;i<fwLen;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/fwLen,2.2)*(Math.random()<.16?1.4:.35);
+      return b;
+    });
+  };
+  const setWind=on=>{
+    if(!ac||!windGain)return;
+    const t=ac.currentTime;
+    windGain.gain.cancelScheduledValues(t);
+    windGain.gain.setValueAtTime(Mx(.0001,windGain.gain.value),t);
+    windGain.gain.linearRampToValueAtTime(on?.038:.0001,t+(on?1.6:1.0));
   };
   const playBell=(midi,t,dur,vel,isArp)=>{
     const f=m2f(midi),g=ac.createGain(),lp=ac.createBiquadFilter();
@@ -185,9 +488,7 @@ const AudioEngine=(()=>{
       g.gain.exponentialRampToValueAtTime(.0003,t+dur);
       o.connect(lp);lp.connect(g);g.connect(dry);g.connect(dry._conv);
       o.start(t);o.stop(t+dur+.06);
-      padNodes.push(o);
     });
-    if(padNodes.length>24)padNodes.splice(0,padNodes.length-24);
     notes.forEach((n,k)=>playBell(n,t+k*BEAT,BEAT*1.85,.6,1));
   };
   const sched=()=>{
@@ -202,22 +503,39 @@ const AudioEngine=(()=>{
     }
   };
   const stop=()=>{
+    toggleSeq++;
     S.mu=0;clearInterval(mt);mt=0;
-    if(ac&&mg){const t=ac.currentTime;mg.gain.cancelScheduledValues(t);mg.gain.setValueAtTime(Math.max(.0001,mg.gain.value),t);mg.gain.exponentialRampToValueAtTime(.0001,t+.28);}
+    if(ac&&mg){const t=ac.currentTime;mg.gain.cancelScheduledValues(t);mg.gain.setValueAtTime(Math.max(.0001,mg.gain.value),t);mg.gain.exponentialRampToValueAtTime(.0001,t+1.1);}
+    setWind(false);
     sy();
   };
-  const toggle=()=>{
-    if(S.mu){stop();return;}
+  const startMusic=()=>{
+    if(S.mu)return;
+    const seq=++toggleSeq;
     init();
-    ac.resume().then(()=>{
+    const begin=()=>{
+      if(seq!==toggleSeq||userMuted||!ac||ac.state!=="running")return;
       S.mu=1;sy();
       const t=ac.currentTime;
       mg.gain.cancelScheduledValues(t);
       mg.gain.setValueAtTime(Math.max(.0001,mg.gain.value),t);
       mg.gain.linearRampToValueAtTime(.92,t+.25);
+      setWind(!!S.cinema);
       idx=0;beatPos=0;lastBar=-1;nextT=t+.06;
       sched();clearInterval(mt);mt=setInterval(sched,30);
-    });
+    };
+    if(ac.state==="running"){begin();return;}
+    ac.resume().then(begin).catch(()=>{});
+  };
+  const unlock=(autoPlay)=>{
+    init();
+    if(autoPlay&&!userMuted&&!S.mu&&!S.premHold){startMusic();return;}
+    if(ac&&ac.state!=="running")ac.resume().catch(()=>{});
+  };
+  const toggle=()=>{
+    if(S.mu){userMuted=true;stop();return;}
+    userMuted=false;
+    startMusic();
   };
   const sfxFirework=()=>{
     if(!ac||ac.state!=="running")return;
@@ -226,12 +544,13 @@ const AudioEngine=(()=>{
     o.type="sine";o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(34,t+.36);
     g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.16,t+.015);g.gain.exponentialRampToValueAtTime(.0005,t+.45);
     o.connect(g);g.connect(sfxBus);g.connect(dry._conv);o.start(t);o.stop(t+.48);
-    const len=Math.floor(ac.sampleRate*.55),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
-    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2)*(Math.random()<.16?1.4:.35);
-    const n=ac.createBufferSource(),bp=ac.createBiquadFilter(),ng=ac.createGain();
-    n.buffer=buf;bp.type="bandpass";bp.frequency.value=2600;bp.Q.value=.9;
-    ng.gain.setValueAtTime(.11,t+.02);ng.gain.exponentialRampToValueAtTime(.0005,t+.56);
-    n.connect(bp);bp.connect(ng);ng.connect(sfxBus);ng.connect(dry._conv);n.start(t+.02);
+    if(fwNoiseBufs.length){
+      const n=ac.createBufferSource(),bp=ac.createBiquadFilter(),ng=ac.createGain();
+      n.buffer=fwNoiseBufs[fwNoiseIdx++&1];n.playbackRate.value=.94+rn()*.12;
+      bp.type="bandpass";bp.frequency.value=2600;bp.Q.value=.9;
+      ng.gain.setValueAtTime(.11,t+.02);ng.gain.exponentialRampToValueAtTime(.0005,t+.56);
+      n.connect(bp);bp.connect(ng);ng.connect(sfxBus);ng.connect(dry._conv);n.start(t+.02);
+    }
   };
   const sfxChime=(isGift)=>{
     if(!ac||ac.state!=="running")return;
@@ -250,29 +569,166 @@ const AudioEngine=(()=>{
     let sum=0;for(let i=1;i<24;i++)sum+=freqBuf[i];
     return Pw(Mn(1,(sum/(23*255))*1.45),1.3);
   };
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.mu&&ac)nextT=ac.currentTime+.08;});
-  return{toggle,sfxFirework,sfxChime,getEnergy};
+  document.addEventListener("visibilitychange",()=>{
+    if(!ac)return;
+    if(document.hidden){ac.suspend();}
+    else if(S.mu){ac.resume().then(()=>{nextT=ac.currentTime+.08;});}
+    else{ac.resume();}
+  });
+  const sfxMeteor=()=>{
+    if(!ac||ac.state!=="running")return;
+    const t=ac.currentTime;
+    [88,91,95,100].forEach((n,i)=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type="sine";o.frequency.setValueAtTime(m2f(n),t+i*.06);
+      o.frequency.exponentialRampToValueAtTime(m2f(n-2),t+i*.06+.65);
+      g.gain.setValueAtTime(.0004,t+i*.06);
+      g.gain.linearRampToValueAtTime(.032,t+i*.06+.02);
+      g.gain.exponentialRampToValueAtTime(.0003,t+i*.06+.72);
+      o.connect(g);g.connect(sfxBus);g.connect(dry._conv);
+      o.start(t+i*.06);o.stop(t+i*.06+.76);
+    });
+  };
+  const sfxSleigh=()=>{
+    if(!ac||ac.state!=="running")return;
+    const t=ac.currentTime;
+    for(let k=0;k<10;k++){
+      const st=t+k*.24+(k%2)*.05;
+      const env=Math.sin((k/9)*Math.PI);
+      [2637,3520,4186].forEach((fr,j)=>{
+        const o=ac.createOscillator(),g=ac.createGain();
+        o.type="sine";o.frequency.value=fr+(rn()-.5)*40;
+        const pk=(.014+.018*env)*(j===0?1:.55);
+        g.gain.setValueAtTime(.0003,st);
+        g.gain.linearRampToValueAtTime(pk,st+.008);
+        g.gain.exponentialRampToValueAtTime(.0003,st+.22);
+        o.connect(g);g.connect(sfxBus);g.connect(dry._conv);
+        o.start(st);o.stop(st+.25);
+      });
+    }
+  };
+  return{toggle,unlock,startMusic,setWind,sfxFirework,sfxChime,sfxMeteor,sfxSleigh,getEnergy};
 })();
 
-// ============ 初始化 Three.js 与精准曝光控制的电影级后期管线 ============
+// 打开即尝试自动播放背景音乐；若被浏览器拦截，则在首次任意交互时自动起播并解锁交互音效
+if(!S.premHold)AudioEngine.unlock(true);
+const onFirstAudioGesture=e=>{
+  const onMuBtn=e.target&&e.target.closest&&e.target.closest('[data-a="4"],#cmMu');
+  if(!onMuBtn)AudioEngine.unlock(!S.premHold);
+  if(ac&&ac.state==="running"){
+    removeEventListener("pointerdown",onFirstAudioGesture,true);
+    removeEventListener("keydown",onFirstAudioGesture,true);
+  }
+};
+addEventListener("pointerdown",onFirstAudioGesture,true);
+addEventListener("keydown",onFirstAudioGesture,true);
+
+// ============ Three.js 与后期管线 ============
 let renderer;
 try{
   renderer=new THREE.WebGLRenderer({canvas:V,antialias:false,powerPreference:"high-performance",alpha:false});
 }catch(e){$("err").style.display="flex";return;}
 if(!renderer||!renderer.getContext()){$("err").style.display="flex";return;}
 
-let W=innerWidth,H=innerHeight,D=Mn(devicePixelRatio||1,2);
+let W=innerWidth,H=innerHeight,D=Mn(devicePixelRatio||1,S.cap);
 renderer.setPixelRatio(D);
 renderer.setSize(W,H,false);
 renderer.autoClear=false;
 
+const gl=renderer.getContext();
+const gl2=!!renderer.capabilities.isWebGL2;
+const hasHFExt=gl2&&(renderer.extensions.has("EXT_color_buffer_float")||renderer.extensions.has("EXT_color_buffer_half_float"));
+if(hasHFExt){
+  if(renderer.extensions.has("EXT_color_buffer_float"))renderer.extensions.get("EXT_color_buffer_float");
+  if(renderer.extensions.has("EXT_color_buffer_half_float"))renderer.extensions.get("EXT_color_buffer_half_float");
+}
+const maxSamples=gl2?Mn(4,gl.getParameter(gl.MAX_SAMPLES)||0):0;
+const probeFBO=(msaa,hf)=>{
+  if(!gl2)return !msaa&&!hf;
+  if(msaa&&maxSamples<2)return false;
+  while(gl.getError()!==gl.NO_ERROR){}
+  const fb=gl.createFramebuffer();
+  let rb=null,drb=null,tx=null,ok=false;
+  try{
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+    if(msaa){
+      rb=gl.createRenderbuffer();
+      gl.bindRenderbuffer(gl.RENDERBUFFER,rb);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER,maxSamples,hf?gl.RGBA16F:gl.RGBA8,4,4);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,rb);
+      drb=gl.createRenderbuffer();
+      gl.bindRenderbuffer(gl.RENDERBUFFER,drb);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER,maxSamples,gl.DEPTH_COMPONENT24,4,4);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,drb);
+    }else{
+      tx=gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D,tx);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D,0,hf?gl.RGBA16F:gl.RGBA8,4,4,0,gl.RGBA,hf?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tx,0);
+    }
+    ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE&&gl.getError()===gl.NO_ERROR;
+  }catch(e){ok=false;}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,null);
+  gl.bindTexture(gl.TEXTURE_2D,null);
+  if(rb)gl.deleteRenderbuffer(rb);
+  if(drb)gl.deleteRenderbuffer(drb);
+  if(tx)gl.deleteTexture(tx);
+  if(fb)gl.deleteFramebuffer(fb);
+  while(gl.getError()!==gl.NO_ERROR){}
+  return ok;
+};
+let useMsaa=false,sceneHF=false;
+const hfTexOk=hasHFExt&&probeFBO(false,true);
+if(hfTexOk&&probeFBO(true,true)){useMsaa=true;sceneHF=true;}
+else if(probeFBO(true,false)){useMsaa=true;sceneHF=false;}
+else if(hfTexOk){useMsaa=false;sceneHF=true;}
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(45,W/H,0.1,95);
 
-const rtOpts={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat};
-let rtScene=new THREE.WebGLRenderTarget(1,1,rtOpts);
-let rtBloomA=new THREE.WebGLRenderTarget(1,1,rtOpts);
-let rtBloomB=new THREE.WebGLRenderTarget(1,1,rtOpts);
+// 轻量级程序化冬夜暖金环境贴图（PMREM），赋予高金属度金星与装饰球真实高光反射
+(() => {
+  if(typeof THREE.PMREMGenerator!=="function")return;
+  try{
+    const cv=document.createElement("canvas");
+    cv.width=256;cv.height=128;
+    const c=cv.getContext("2d");
+    const bg=c.createLinearGradient(0,0,0,128);
+    bg.addColorStop(0,"#071026");bg.addColorStop(.45,"#1a3560");bg.addColorStop(.68,"#243248");bg.addColorStop(1,"#0c1220");
+    c.fillStyle=bg;c.fillRect(0,0,256,128);
+    const glow=(x,y,r,col)=>{
+      const g=c.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,col);g.addColorStop(1,"rgba(0,0,0,0)");
+      c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,P);c.fill();
+    };
+    glow(64,46,42,"rgba(255,222,148,.92)");
+    glow(192,40,36,"rgba(182,220,255,.78)");
+    glow(128,84,54,"rgba(255,190,96,.68)");
+    glow(28,76,26,"rgba(255,238,195,.75)");
+    glow(224,72,28,"rgba(255,204,118,.65)");
+    c.fillStyle="rgba(255,248,230,.85)";
+    for(let i=0;i<36;i++){
+      const sx=((i*73+19)%256),sy=((i*41+7)%72),sr=(i%3===0?1.8:1.0);
+      c.beginPath();c.arc(sx,sy,sr,0,P);c.fill();
+    }
+    const tex=new THREE.CanvasTexture(cv);
+    tex.mapping=THREE.EquirectangularReflectionMapping;
+    if(THREE.sRGBEncoding)tex.encoding=THREE.sRGBEncoding;
+    const pmrem=new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    scene.environment=pmrem.fromEquirectangular(tex).texture;
+    tex.dispose();pmrem.dispose();
+  }catch(e){}
+})();
+
+const sceneRtOpts={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,type:sceneHF?THREE.HalfFloatType:THREE.UnsignedByteType};
+const bloomRtOpts={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,type:hfTexOk?THREE.HalfFloatType:THREE.UnsignedByteType};
+let rtScene=useMsaa?(typeof THREE.WebGLMultisampleRenderTarget==="function"?new THREE.WebGLMultisampleRenderTarget(1,1,sceneRtOpts):new THREE.WebGLRenderTarget(1,1,Object.assign({},sceneRtOpts,{samples:maxSamples}))):new THREE.WebGLRenderTarget(1,1,sceneRtOpts);
+if(useMsaa&&typeof THREE.WebGLMultisampleRenderTarget==="function")rtScene.samples=maxSamples;
+let rtBloomA=new THREE.WebGLRenderTarget(1,1,bloomRtOpts);
+let rtBloomB=new THREE.WebGLRenderTarget(1,1,bloomRtOpts);
 
 const postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 const quadGeo=new THREE.PlaneGeometry(2,2);
@@ -311,12 +767,13 @@ const compMat=new THREE.ShaderMaterial({
     tScene:{value:null},tBloom:{value:null},uTime:{value:0},
     uBloomStrength:{value:.48},uFlash:{value:0},
     uStarScreen:{value:new THREE.Vector2(.5,.5)},uStarVis:{value:0},
-    uFlareColor:{value:new THREE.Color(1,.86,.52)}
+    uFlareColor:{value:new THREE.Color(1,.86,.52)},
+    uCinema:{value:0},uAspect:{value:W/H}
   },
   vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
   fragmentShader:`
     uniform sampler2D tScene,tBloom;uniform float uTime,uBloomStrength,uFlash,uStarVis;
-    uniform vec2 uStarScreen;uniform vec3 uFlareColor;
+    uniform vec2 uStarScreen;uniform vec3 uFlareColor;uniform float uCinema,uAspect;
     varying vec2 vUv;
     vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
     float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -333,14 +790,21 @@ const compMat=new THREE.ShaderMaterial({
 
       if(uStarVis>.01){
         vec2 sd=vUv-uStarScreen;
-        float streak=exp(-abs(sd.y)*170.)*exp(-abs(sd.x)*5.2)*.28;
-        float halo=exp(-length(sd*vec2(1.0,1.45))*14.)*.18;
+        vec2 sda=vec2(sd.x*uAspect,sd.y);
+        float streak=exp(-abs(sda.y)*170.)*exp(-abs(sda.x)*3.6)*.28;
+        float halo=exp(-length(sda*vec2(.86,1.0))*15.)*.18;
         col+=uFlareColor*(streak+halo)*uStarVis;
       }
 
       col+=vec3(.10,.08,.05)*uFlash;
-      col=aces(col*.98);
-      col*=smoothstep(1.26,.34,length(dc)*1.12);
+      col=aces(col*(.98+uCinema*.06));
+      if(uCinema>.01){
+        float luma=dot(col,vec3(.2126,.7152,.0722));
+        vec3 graded=col+mix(vec3(-.014,.005,.024),vec3(.030,.011,-.015),smoothstep(.15,.78,luma));
+        graded=mix(vec3(luma),graded,1.08);
+        col=mix(col,graded,uCinema);
+      }
+      col*=smoothstep(1.26-uCinema*.08,.34-uCinema*.04,length(dc)*(1.12+uCinema*.08));
       col+=(hash(vUv*860.+fract(uTime*17.3))-.5)*.015;
       gl_FragColor=vec4(clamp(col,0.,1.),1.);
     }`
@@ -350,7 +814,7 @@ const postSceneBright=new THREE.Scene();postSceneBright.add(new THREE.Mesh(quadG
 const postSceneBlur=new THREE.Scene();postSceneBlur.add(new THREE.Mesh(quadGeo,blurMat));
 const postSceneComp=new THREE.Scene();postSceneComp.add(new THREE.Mesh(quadGeo,compMat));
 
-// ============ 1. 冬夜寒空穹顶 + 远山雪林剪影 + 低空极光 ============
+// ============ 1. 天空 ============
 const skyMat=new THREE.ShaderMaterial({
   side:THREE.BackSide,depthWrite:false,
   uniforms:{
@@ -385,6 +849,50 @@ const skyMat=new THREE.ShaderMaterial({
         col+=uAur1*r1*hf*(.30+uAudio*.15);
         col+=uAur2*r2*hf*(.18+uAudio*.12);
       }
+      // 冬夜右上空精绘盈月（真实球面明暗 + 多层月海纹理 + 贴边光轮 + 雾感柔晕 + 22° 冰晶月晕光环）
+      vec3 moonDir=normalize(vec3(.44,.35,-.82));
+      float mDot=dot(vDir,moonDir);
+      if(mDot>.25){
+        vec3 mUp=normalize(vec3(0.,1.,0.)-moonDir*moonDir.y);
+        vec3 mRight=normalize(cross(moonDir,mUp));
+        vec2 mp=vec2(dot(vDir,mRight),dot(vDir,mUp));
+        float mr=length(mp);
+        float mR=.048;
+        float disc=smoothstep(mR+.0022,mR-.0012,mr);
+        vec3 moonCol=vec3(0.);
+        if(disc>.001){
+          vec2 mn=clamp(mp/mR,-1.,1.);
+          float mz=sqrt(max(0.,1.-dot(mn,mn)));
+          vec3 mSurf=normalize(vec3(mn,mz));
+          // 柔和盈凸月受光 + 细微晨昏线过渡
+          vec3 mSun=normalize(vec3(-.52,.28,.81));
+          float lit=smoothstep(-.16,.38,dot(mSurf,mSun));
+          // 多频月海暗斑与环形山微起伏纹理
+          float f1=noise(mn*3.4+vec2(2.1,1.3));
+          float f2=noise(mn*8.2+vec2(f1*1.4,4.7));
+          float f3=noise(mn*20.5+vec2(f2*1.1,2.3));
+          float maria=smoothstep(.34,.72,f1*.58+f2*.30+f3*.12);
+          float crater=1.-.10*smoothstep(.68,.92,f3);
+          float albedo=mix(.64,1.02,maria)*crater;
+          float limb=mix(.78,1.08,pow(mz,.38));
+          float rimGlow=pow(1.-mz,2.6)*lit*.28;
+          float earthshine=(1.-lit)*.11*(.85+.15*maria);
+          vec3 litTint=mix(vec3(.96,.97,1.),vec3(1.,.95,.86),.22);
+          vec3 darkTint=vec3(.34,.44,.62);
+          moonCol=(litTint*(lit*albedo*limb+rimGlow)+darkTint*earthshine)*disc;
+        }
+        // 多层冬夜光晕：贴边珍珠光轮 + 呼吸薄雾光晕 + 广域夜空晕染 + 22° 冰晶月晕光环
+        float edgeD=max(0.,mr-mR*.88);
+        float mistWisp=.84+.16*noise(mp*8.5+vec2(uTime*.045,-uTime*.025));
+        float tightAura=exp(-edgeD*25.)*.58;
+        float midHalo=exp(-mr*8.2)*.34*mistWisp;
+        float wideGlow=exp(-mr*2.8)*.15;
+        float iceRing=exp(-pow((mr-.155)*26.,2.))*.115*mistWisp;
+        float breath=1.+uAudio*.08;
+        vec3 haloTint=mix(vec3(.82,.91,1.),uAur2,.18);
+        vec3 ringTint=mix(vec3(.76,.89,1.),vec3(1.,.90,.74),smoothstep(.125,.185,mr));
+        col+=moonCol*1.18+(haloTint*(tightAura+midHalo+wideGlow)+ringTint*iceRing)*breath;
+      }
       float mtn=.025+noise(vec2(ang*3.5,1.2))*.055+noise(vec2(ang*11.,2.4))*.016;
       float trees=mtn+noise(vec2(ang*48.,3.1))*.016;
       float sil=smoothstep(trees+.008,trees-.006,y);
@@ -395,7 +903,7 @@ const skyMat=new THREE.ShaderMaterial({
 });
 scene.add(new THREE.Mesh(new THREE.SphereGeometry(46,36,24),skyMat));
 
-// ============ 2. 真实积雪地面 ============
+// ============ 2. 积雪地面 ============
 const snowGroundGeo=new THREE.CircleGeometry(24,96);
 snowGroundGeo.rotateX(-Math.PI/2);
 const sgPos=snowGroundGeo.attributes.position;
@@ -430,12 +938,10 @@ const snowGroundMat=new THREE.ShaderMaterial({
       vec3 moonDir=normalize(vec3(.45,.72,.52));
       float ndl=max(0.,dot(vN,moonDir));
       vec3 snowCol=uSnow*(.11+ndl*.16+n1*.04+n2*.025);
-      // 树底接触阴影 + 随成树渐亮的暖金光池 + 初始起飞星环
       float treeShadow=mix(1.,smoothstep(.15,1.05,r),smoothstep(.05,.35,uAssemble));
       float launchRing=exp(-pow((r-1.25)*4.5,2.))*(1.-smoothstep(.15,.75,uAssemble))*.42;
       float warmPool=exp(-r*r*.38)*(.12+.24*uAssemble+uAudio*.10)*mix(.45,1.,treeShadow);
       vec3 col=snowCol*(.45+.55*treeShadow)+uWarm*(warmPool+launchRing);
-      // 冰晶微闪
       vec2 cell=floor(vW.xz*26.);
       float sp=h21(cell);
       float glint=step(.985,sp)*pow(.5+.5*sin(uTime*3.8+sp*60.),4.)*exp(-r*.22);
@@ -447,8 +953,7 @@ const snowGroundMat=new THREE.ShaderMaterial({
 });
 scene.add(new THREE.Mesh(snowGroundGeo,snowGroundMat));
 
-// ============ 3. 程序化高清真实松针枝条贴图（CanvasTexture） ============
-// R=松针明暗层次, G=针叶/木枝区分, B=枝尖落雪遮罩, A=锐利单根松针轮廓
+// ============ 3. 程序化松针贴图 ============
 const makePineTexture=()=>{
   const cv=document.createElement("canvas");
   cv.width=256;cv.height=256;
@@ -457,12 +962,10 @@ const makePineTexture=()=>{
 
   const drawShoot=(x0,y0,x1,y1,needleLen,count,snowBias)=>{
     const dx=x1-x0,dy=y1-y0,ang=Math.atan2(dy,dx);
-    // 木质细枝干（G 通道较低）
     ctx.strokeStyle="rgb(105,40,12)";
     ctx.lineWidth=3.2;ctx.lineCap="round";
     ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
 
-    // 沿枝干两侧辐射生长的真实细长尖锐松针
     for(let i=0;i<count;i++){
       const t=i/count;
       const bx=x0+dx*t,by=y0+dy*t;
@@ -485,7 +988,6 @@ const makePineTexture=()=>{
     }
   };
 
-  // 主松枝 + 左右 4 根分叉小松枝，形成极其逼真的云杉/诺德曼冷杉针叶簇
   drawShoot(128,250,128,16,52,44,.52);
   drawShoot(128,215,54,125,38,26,.48);
   drawShoot(128,215,202,125,38,26,.48);
@@ -501,7 +1003,7 @@ const makePineTexture=()=>{
 };
 const pineTex=makePineTexture();
 
-// ============ 4. 树干 + 3,600 簇 3D 立体交叉真实松针枝（InstancedBufferGeometry） ============
+// ============ 4. 树干 + 3,600 簇松针枝 ============
 const treeGroup=new THREE.Group();
 scene.add(treeGroup);
 
@@ -520,11 +1022,9 @@ const ev=(h,t)=>{
   return[r,.065*r*(1-u*.85),u];
 };
 
-// 构造单簇 3D V 形立体交叉松针几何体（2 片呈 60° 夹角相交的松枝卡片，任意视角都蓬松立体）
 const makeSprigGeo=()=>{
   const p1=new THREE.PlaneGeometry(1,1,1,2);
-  p1.translate(0,.5,0); // 锚点在枝根，便于向外生长展开
-  // 轻微自然下垂弯曲
+  p1.translate(0,.5,0);
   const pos1=p1.attributes.position;
   for(let i=0;i<pos1.count;i++){
     const y=pos1.getY(i);
@@ -532,7 +1032,6 @@ const makeSprigGeo=()=>{
   }
   const p2=p1.clone();
   p1.rotateY(.52);p2.rotateY(-.52);
-  // 合并两片到单个 BufferGeometry
   const g=new THREE.BufferGeometry();
   const c1=p1.attributes.position.array,c2=p2.attributes.position.array;
   const u1=p1.attributes.uv.array,u2=p2.attributes.uv.array;
@@ -559,8 +1058,8 @@ sprigGeo.attributes.position=baseSprig.attributes.position;
 sprigGeo.attributes.uv=baseSprig.attributes.uv;
 
 const instPos=new Float32Array(N_SPRIGS*3);
-const instRot=new Float32Array(N_SPRIGS*3); // x:yaw, y:pitch(向外下垂角), z:roll
-const instMeta=new Float32Array(N_SPRIGS*4); // x:scale, y:h, z:rf, w:phase
+const instRot=new Float32Array(N_SPRIGS*3);
+const instMeta=new Float32Array(N_SPRIGS*4);
 
 for(let i=0;i<N_SPRIGS;i++){
   const i3=i*3,i4=i*4;
@@ -571,7 +1070,6 @@ for(let i=0;i<N_SPRIGS;i++){
   instPos[i3]=Cs(t)*r;
   instPos[i3+1]=-1.02+h*2.24-dp*rf*.65;
   instPos[i3+2]=Sn(t)*r;
-  // 枝条朝树外辐射生长：底层自然微垂（1.42 rad），顶层微微上扬（0.62 rad）
   instRot[i3]=Math.atan2(Cs(t),Sn(t))+(R()-.5)*.35;
   instRot[i3+1]=1.42-h*.78+(R()-.5)*.26;
   instRot[i3+2]=(R()-.5)*.9;
@@ -587,8 +1085,9 @@ sprigGeo.setAttribute("aInstMeta",new THREE.InstancedBufferAttribute(instMeta,4)
 
 const sprigMat=new THREE.ShaderMaterial({
   side:THREE.DoubleSide,transparent:false,depthWrite:true,depthTest:true,
+  alphaToCoverage:useMsaa,
   uniforms:{
-    tPine:{value:pineTex},
+    tPine:{value:pineTex},uA2C:{value:useMsaa?1:0},
     uTime:{value:0},uAssemble:{value:0},uMorph:{value:0},uAudio:{value:0},uFlash:{value:0},
     uPineDark:{value:new THREE.Color()},uPineLight:{value:new THREE.Color()},
     uSnowTint:{value:new THREE.Color()},uWarm:{value:new THREE.Color()}
@@ -603,23 +1102,17 @@ const sprigMat=new THREE.ShaderMaterial({
       vUv=uv;
       float sc=aInstMeta.x,h=aInstMeta.y,rf=aInstMeta.z,ph=aInstMeta.w;
       vH=h;vRf=rf;vPhase=ph;
-
-      // 随底部向上的螺旋流光逐层展开松针枝
       float prog=smoothstep(h*.78,h*.78+.17,uAssemble);
       float morphOut=1.-smoothstep(0.,.42,uMorph);
       float grow=prog*morphOut;
       vVis=grow;
       vMagic=sin(prog*3.14159)*morphOut;
-
-      // 微风轻拂松枝的极细腻摇曳
       float sway=sin(uTime*1.3+ph+h*4.)*.025*uv.y;
       vec3 lp=position*sc*grow;
-      // 展开瞬间带有一丝由内向外舒展的旋动
       float pitch=aInstRot.y+(1.-prog)*.65+sway;
       lp.xy=rot(aInstRot.z)*lp.xy;
       lp.yz=rot(pitch)*lp.yz;
       lp.xz=rot(aInstRot.x)*lp.xz;
-
       vec3 wp=aInstPos+lp;
       vec3 nrm=normalize(vec3(wp.x,.42,wp.z));
       vMoon=max(0.,dot(nrm,normalize(vec3(.55,.72,.45))));
@@ -627,39 +1120,39 @@ const sprigMat=new THREE.ShaderMaterial({
     }`,
   fragmentShader:`
     uniform sampler2D tPine;
-    uniform float uTime,uAudio,uFlash;
+    uniform float uTime,uAudio,uFlash,uA2C;
     uniform vec3 uPineDark,uPineLight,uSnowTint,uWarm;
     varying vec2 vUv;varying float vH,vRf,vPhase,vMagic,vMoon,vVis;
     void main(){
       if(vVis<.02)discard;
       vec4 tx=texture2D(tPine,vUv);
-      if(tx.a<.42)discard;
+      float cov=uA2C>.5?clamp((tx.a-.2)*2.4,0.,1.):step(.42,tx.a);
+      if(cov<.02)discard;
       float shade=tx.r,isNeedle=tx.g,snowMask=tx.b;
-      float ao=mix(.24,1.,vRf);
-      // 真实松针深浅纹理 + 木质细枝
+      float ao=mix(.16,1.,pow(clamp(vRf,0.,1.),.88));
       vec3 wood=vec3(.16,.09,.04)*shade;
-      vec3 needle=mix(uPineDark,uPineLight,clamp(shade*ao*(.52+vMoon*.72),0.,1.));
+      vec3 needle=mix(uPineDark*.85,uPineLight*1.06,clamp(shade*ao*(.48+vMoon*.78),0.,1.));
       vec3 col=mix(wood,needle,isNeedle);
-      // 松针尖端真实积雪（高处与外层枝尖雪更明显，亮度受控绝不过曝）
-      float snowAmt=snowMask*smoothstep(.22,.85,vRf*.85+vH*.25);
-      vec3 snowCol=uSnowTint*(.38+vMoon*.32)+uWarm*(.10+uAudio*.04);
+      float snowAmt=snowMask*smoothstep(.20,.84,vRf*.85+vH*.25);
+      vec3 snowCol=uSnowTint*(.40+vMoon*.36)+uWarm*(.09+uAudio*.04);
       col=mix(col,snowCol,snowAmt*.88);
-      // 树心暖光透射
-      col+=uWarm*(1.-vRf)*.11*(1.+uAudio*.3);
-      // 枝头冰晶一闪一闪微光（约 10% 枝梢带钻石瞬闪）
+      // 树芯深处暖烛透射 + 树梢冷月霜边，拉开内暖外冷层次
+      float innerWarm=pow(1.-clamp(vRf,0.,1.),1.55)*(.21+.05*sin(uTime*1.8+vPhase))*(1.+uAudio*.35);
+      col+=uWarm*innerWarm*(.75+.45*shade);
+      float coolRim=pow(clamp(vRf,0.,1.),1.55)*vMoon*smoothstep(.42,1.,vUv.y)*.16;
+      col+=uSnowTint*coolRim;
       float glint=step(.88,fract(sin(vPhase*91.7)*43758.5))*pow(.5+.5*sin(uTime*3.6+vPhase*5.),8.)*snowAmt;
       col+=mix(uSnowTint,uWarm,.5)*glint*.85;
-      // 星尘凝聚成松针瞬间的金色边缘流光
       col+=uWarm*vMagic*(.75+.45*vUv.y);
       col+=uWarm*uFlash*.10;
-      gl_FragColor=vec4(col,1.);
+      gl_FragColor=vec4(col,cov);
     }`
 });
 const pineMesh=new THREE.Mesh(sprigGeo,sprigMat);
 pineMesh.frustumCulled=false;
 treeGroup.add(pineMesh);
 
-// ============ 5. 16,000 颗螺旋飞升星尘粒子（开场从下往上旋绕成树 + 切换爱心/星河/礼盒） ============
+// ============ 5. 15,000 颗星尘粒子 ============
 const genHeart=()=>{
   let x=0,y=0,z=0;
   for(let k=0;k<44;k++){
@@ -687,7 +1180,7 @@ const genGift=(i)=>{
 
 const N_DUST=15000;
 const dTree=new Float32Array(N_DUST*3),dHeart=new Float32Array(N_DUST*3),dGal=new Float32Array(N_DUST*3),dGift=new Float32Array(N_DUST*3);
-const dMeta=new Float32Array(N_DUST*4); // x:h, y:size, z:phase, w:galR
+const dMeta=new Float32Array(N_DUST*4);
 const dGiftFlag=new Float32Array(N_DUST);
 
 for(let i=0;i<N_DUST;i++){
@@ -732,12 +1225,10 @@ const dMat=new THREE.ShaderMaterial({
       float alpha=0.;
       vec3 c=uGarland;
 
-      // 1) 开场从下往上旋转飞升、汇聚成松针树（飞行中明亮闪耀，落位后融进松枝）
       float startT=h*.68;
       float flight=clamp((uAssemble-startT)/.28,0.,1.);
       float easeF=1.-pow(1.-flight,2.6);
       if(aM<.98){
-        // 起飞前在底部外圈盘旋蓄势，起飞后沿螺旋线上升收束到目标枝位
         float ang=atan(p.z,p.x);
         float targetR=length(p.xz);
         float startR=1.18+sin(ph*3.)*.38;
@@ -747,7 +1238,6 @@ const dMat=new THREE.ShaderMaterial({
         vec3 flyPos=vec3(cos(spinAng)*curR,curY,sin(spinAng)*curR);
         p=mix(flyPos,p,aM);
 
-        // 正在飞行中的星点璀璨闪耀，落位后平滑退隐（保留约 7% 作为外围漂浮微星尘）
         float inFlight=smoothstep(0.,.08,flight)*(1.-smoothstep(.82,1.,flight));
         float preGlow=(1.-smoothstep(0.,.1,flight))*smoothstep(0.,.06,uAssemble)*.25;
         float ambientDust=step(.93,fract(sin(ph*73.1)*19341.))*smoothstep(.9,1.,flight)*.48*pow(.5+.5*sin(uTime*2.6+ph),4.);
@@ -755,7 +1245,6 @@ const dMat=new THREE.ShaderMaterial({
         c=mix(uGarland,mix(uWarm,uPineLight,.35),easeF*.55);
       }
 
-      // 2) 切换为爱心 / 星河 / 礼盒形态时，15,000 颗星尘全面显形并涡旋重组
       if(aM>.01){
         vec3 mp=position;
         if(uMH>.001){
@@ -814,7 +1303,7 @@ const dMat=new THREE.ShaderMaterial({
 });
 treeGroup.add(new THREE.Points(dGeo,dMat));
 
-// ============ 6. 领航金光流星丝带（650 颗，从底到顶盘旋编织整棵树） ============
+// ============ 6. 领航金光流星丝带 ============
 const N_LEAD=650;
 const leadIdx=new Float32Array(N_LEAD);
 const leadJitter=new Float32Array(N_LEAD*3);
@@ -836,7 +1325,6 @@ const leadMat=new THREE.ShaderMaterial({
     uniform vec3 uWarm;
     varying vec3 vCol;varying float vA;
     void main(){
-      // 流星头位置从 0 走到 1.15，尾部拖曳 0.24 长度
       float head=uAssemble*1.12;
       float h=head-aU*.26;
       float vis=smoothstep(0.,.04,h)*(1.-smoothstep(.98,1.08,h))*(1.-smoothstep(0.,.2,uMorph));
@@ -861,10 +1349,9 @@ const leadMat=new THREE.ShaderMaterial({
 });
 treeGroup.add(new THREE.Points(leadGeo,leadMat));
 
-// ============ 7. 3,400 颗一闪一闪的精致暖金钨丝彩灯（独立脉冲闪烁 + 慢速扫频光波） ============
+// ============ 7. 3,400 颗钨丝彩灯 ============
 const N_GARLAND=2000,N_FAIRY=1400,N_LIGHTS=N_GARLAND+N_FAIRY;
 const lTree=new Float32Array(N_LIGHTS*3),lMeta=new Float32Array(N_LIGHTS*4);
-// x:kind(0 garland,1 fairy), y:h, z:phase, w:randFreq
 
 for(let i=0;i<N_LIGHTS;i++){
   const i3=i*3,i4=i*4;
@@ -898,15 +1385,12 @@ const lMat=new THREE.ShaderMaterial({
     void main(){
       float kind=aMeta.x,h=aMeta.y,ph=aMeta.z,rf=aMeta.w;
       float appear=smoothstep(h*.78+.04,h*.78+.18,uAssemble)*(1.-smoothstep(0.,.38,uMorph));
-      // 真实「一闪一闪」星芒脉冲：基础微暖常亮 + 高对比随机闪烁峰值
       float freq=1.4+rf*2.6;
       float blink=pow(.5+.5*sin(uTime*freq+ph),5.0);
-      // 每 5.5 秒从下往上轻柔扫过一道暖金呼吸波
       float wavePos=fract(uTime*.18);
       float wave=exp(-pow((h-wavePos)*7.5,2.))*.48;
 
       vec3 c=kind<.5?uGarland:mix(uWarm,vec3(1.,.96,.82),rf*.6);
-      // 少量点缀红宝石暖灯与冰白星灯，增加真实圣诞彩灯层次
       if(kind>.5&&rf>.88)c=vec3(1.,.32,.26);
       else if(kind>.5&&rf<.12)c=vec3(.88,.95,1.);
 
@@ -927,7 +1411,6 @@ const lMat=new THREE.ShaderMaterial({
       vec2 d=gl_PointCoord-.5;
       float r=length(d);
       if(r>.5)discard;
-      // 精致灯丝星芒十字微光 + 柔和光晕
       float core=exp(-r*r*28.);
       float star=(exp(-abs(d.x)*28.)*exp(-abs(d.y)*6.)+exp(-abs(d.y)*28.)*exp(-abs(d.x)*6.))*.24;
       float glow=exp(-r*r*7.5)*.38;
@@ -936,7 +1419,7 @@ const lMat=new THREE.ShaderMaterial({
 });
 treeGroup.add(new THREE.Points(lGeo,lMat));
 
-// ============ 8. 精致小巧的 PBR 装饰球（缩小约 42%，随流光逐层浮现） & 雕塑感金色树顶星 ============
+// ============ 8. 装饰球 & 树顶钻石切面双层金星 ============
 const orbGroup=new THREE.Group();
 treeGroup.add(orbGroup);
 const ambLight=new THREE.AmbientLight(0x5577aa,.55);scene.add(ambLight);
@@ -946,40 +1429,314 @@ const rimLight=new THREE.PointLight(0x66aaff,1.3,10);rimLight.position.set(-2.8,
 const flashLight=new THREE.PointLight(0xffe0a8,0,18);flashLight.position.set(0,3.2,1.2);scene.add(flashLight);
 
 const orbGeo=new THREE.SphereGeometry(1,18,18);
-const orbMats=[0,1,2].map(()=>new THREE.MeshStandardMaterial({color:0xffffff,metalness:.85,roughness:.15,emissive:0x110800,emissiveIntensity:.16}));
+const orbMats=[0,1,2].map(()=>new THREE.MeshStandardMaterial({color:0xffffff,metalness:.85,roughness:.15,emissive:0x110800,emissiveIntensity:.16,envMapIntensity:1.35}));
 const orbs=[];
 for(let i=0;i<68;i++){
   const h=.06+.86*(1-Sq((i+.3)/68*.94+.04)),t=i*2.39996,[ro,dp]=ev(h,t),r=ro*.94;
   const m=new THREE.Mesh(orbGeo,orbMats[i%3]);
   m.position.set(Cs(t)*r,-1.02+h*2.24-dp*.85,Sn(t)*r);
-  const s=.021+(1-h*.45)*.015; // 精致小巧：0.021 ~ 0.036
+  const s=.021+(1-h*.45)*.015;
   m.scale.setScalar(0.0001);
   m.userData={baseScale:s,h};
   orbGroup.add(m);orbs.push(m);
 }
 
-// 立体五角金星树顶（高悬于收尖树顶之上，带金属底座与柔和星芒光晕）
-const starShape=new THREE.Shape();
-for(let i=0;i<10;i++){
-  const a=i*Math.PI/5+Math.PI/2,rr=i&1?.072:.182;
-  if(i===0)starShape.moveTo(Cs(a)*rr,Sn(a)*rr);
-  else starShape.lineTo(Cs(a)*rr,Sn(a)*rr);
-}
-starShape.closePath();
-const starGeo=new THREE.ExtrudeGeometry(starShape,{depth:.038,bevelEnabled:true,bevelThickness:.016,bevelSize:.014,bevelSegments:2});
-starGeo.center();
-const starGroup=new THREE.Group();
-starGroup.position.set(0,1.44,0);
-treeGroup.add(starGroup);
-const starMat=new THREE.MeshStandardMaterial({color:0xffe07a,metalness:.86,roughness:.16,emissive:0xffb838,emissiveIntensity:.85});
-starGroup.add(new THREE.Mesh(starGeo,starMat));
-const starBase=new THREE.Mesh(new THREE.CylinderGeometry(.016,.028,.12,10),new THREE.MeshStandardMaterial({color:0xd9a23b,metalness:.9,roughness:.22}));
-starBase.position.y=-.14;
-starGroup.add(starBase);
-const starTopLight=new THREE.PointLight(0xffd87a,1.35,3.2);
-starGroup.add(starTopLight);
+// 树脚 7 件高定 3D 礼盒组合（程序化压纹包装纸 + 悬挑金边盒盖 + 4瓣丝带蝴蝶结与飘带尾 + 手写吊牌 + 双层叠盒 + 法式圆帽盒）
+const giftGroup=new THREE.Group();
+treeGroup.add(giftGroup);
+const makeGiftPaperTex=style=>{
+  const cv=document.createElement("canvas"),rv=document.createElement("canvas");
+  cv.width=rv.width=128;cv.height=rv.height=128;
+  const c=cv.getContext("2d"),rc=rv.getContext("2d");
+  // 底色保持近白以承接主题着色，微织纹增强纸张纤维质感
+  c.fillStyle="#ebe6dc";c.fillRect(0,0,128,128);
+  rc.fillStyle="#a8a8a8";rc.fillRect(0,0,128,128);
+  c.fillStyle="rgba(255,255,255,.08)";
+  for(let y=0;y<128;y+=4)c.fillRect(0,y,128,1);
+  if(style===0){
+    // 菱格烫金细网 + 交点微星
+    c.strokeStyle="rgba(255,232,170,.42)";c.lineWidth=1.4;
+    rc.strokeStyle="#383838";rc.lineWidth=1.6;
+    for(let k=-128;k<256;k+=24){
+      c.beginPath();c.moveTo(k,0);c.lineTo(k+128,128);c.stroke();
+      c.beginPath();c.moveTo(k+128,0);c.lineTo(k,128);c.stroke();
+      rc.beginPath();rc.moveTo(k,0);rc.lineTo(k+128,128);rc.stroke();
+      rc.beginPath();rc.moveTo(k+128,0);rc.lineTo(k,128);rc.stroke();
+    }
+    c.fillStyle="rgba(255,244,205,.72)";
+    for(let y=12;y<128;y+=24)for(let x=12;x<128;x+=24){c.beginPath();c.arc(x,y,1.6,0,P);c.fill();}
+  }else if(style===1){
+    // 法式丝绒竖条纹 + 极细烫金线
+    for(let x=0;x<128;x+=16){
+      c.fillStyle="rgba(255,255,255,.16)";c.fillRect(x,0,7,128);
+      rc.fillStyle="#6e6e6e";rc.fillRect(x,0,7,128);
+      c.fillStyle="rgba(255,232,175,.52)";c.fillRect(x+7,0,1.2,128);
+      rc.fillStyle="#2e2e2e";rc.fillRect(x+7,0,1.5,128);
+    }
+  }else{
+    // 珠光雪花星芒压纹纸
+    c.strokeStyle="rgba(255,250,238,.58)";c.lineWidth=1.2;
+    rc.strokeStyle="#444444";rc.lineWidth=1.4;
+    const pts=[[28,28],[92,28],[60,64],[24,96],[96,96]];
+    pts.forEach(([cx,cy])=>{
+      for(let a=0;a<3;a++){
+        const ag=a*Math.PI/3,dx=Cs(ag)*9,dy=Sn(ag)*9;
+        c.beginPath();c.moveTo(cx-dx,cy-dy);c.lineTo(cx+dx,cy+dy);c.stroke();
+        rc.beginPath();rc.moveTo(cx-dx,cy-dy);rc.lineTo(cx+dx,cy+dy);rc.stroke();
+      }
+      c.fillStyle="rgba(255,248,225,.75)";c.beginPath();c.arc(cx,cy,1.5,0,P);c.fill();
+    });
+  }
+  const map=new THREE.CanvasTexture(cv),rMap=new THREE.CanvasTexture(rv);
+  [map,rMap].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1.3,1.3);});
+  return{map,roughnessMap:rMap};
+};
+const giftBoxMats=[0,1,2].map(i=>{
+  const t=makeGiftPaperTex(i);
+  return new THREE.MeshStandardMaterial({color:0xffffff,map:t.map,roughnessMap:t.roughnessMap,metalness:.26,roughness:.62,envMapIntensity:1.15});
+});
+const giftSeamMat=new THREE.MeshStandardMaterial({color:0x0b0a10,metalness:.1,roughness:.95});
+const giftRibbonMat=new THREE.MeshStandardMaterial({color:0xf7d88b,metalness:.86,roughness:.17,emissive:0x3a2408,emissiveIntensity:.20,envMapIntensity:1.65});
+const giftTrimMat=new THREE.MeshStandardMaterial({color:0xffe4a0,metalness:.94,roughness:.12,emissive:0x422b0a,emissiveIntensity:.22,envMapIntensity:1.75});
+const giftTagMat=new THREE.MeshStandardMaterial({color:0xfff6e3,metalness:.06,roughness:.72,emissive:0x2b2010,emissiveIntensity:.14});
+const bowKnotGeo=new THREE.SphereGeometry(.016,12,12);
+const addLuxuryBow=(parent,topY,scale,withTag)=>{
+  const bowG=new THREE.Group();
+  bowG.position.y=topY;
+  const rOut=scale*.185,rIn=scale*.125;
+  const outGeo=new THREE.TorusGeometry(rOut,rOut*.24,10,22);
+  const inGeo=new THREE.TorusGeometry(rIn,rIn*.26,10,20);
+  // 外层双环 + 内层略翘双环 = 饱满 4 瓣立体丝带蝴蝶结
+  [-1,1].forEach(s=>{
+    const o=new THREE.Mesh(outGeo,giftRibbonMat);
+    o.scale.set(1.22,.78,.95);
+    o.position.set(s*rOut*.88,rOut*.44,s*rOut*.08);
+    o.rotation.set(.26,-s*.28,-s*.48);
+    bowG.add(o);
+    const n=new THREE.Mesh(inGeo,giftRibbonMat);
+    n.scale.set(1.15,.85,.95);
+    n.position.set(s*rIn*.66,rIn*.72,-s*rIn*.28);
+    n.rotation.set(-.34,s*.46,-s*.26);
+    bowG.add(n);
+    // 垂坠飘带尾
+    const tail=new THREE.Mesh(new THREE.BoxGeometry(scale*.075,.006,scale*.24),giftRibbonMat);
+    tail.position.set(s*scale*.085,rOut*.08,scale*.11);
+    tail.rotation.set(.22,s*.42,s*.10);
+    bowG.add(tail);
+  });
+  // 中央立体珠扣
+  const knot=new THREE.Mesh(bowKnotGeo,giftTrimMat);
+  knot.scale.setScalar(scale*4.2);
+  knot.position.y=rOut*.24;
+  bowG.add(knot);
+  if(withTag){
+    const tag=new THREE.Mesh(new THREE.BoxGeometry(scale*.24,.005,scale*.14),giftTagMat);
+    tag.position.set(scale*.15,.008,scale*.14);
+    tag.rotation.set(.06,.55,-.04);
+    bowG.add(tag);
+    const eye=new THREE.Mesh(new THREE.TorusGeometry(scale*.022,scale*.006,6,12),giftTrimMat);
+    eye.position.set(scale*.07,.012,scale*.09);
+    eye.rotation.x=Math.PI/2;
+    bowG.add(eye);
+  }
+  parent.add(bowG);
+};
+const buildRectGift=(w,h,d,mi,withBow,withTag)=>{
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),giftBoxMats[mi]);
+  body.position.y=h*.5-.012;g.add(body);
+  const lidH=h*.23,lidY=h-lidH*.44-.012;
+  // 盒盖下方细阴影缝 + 悬挑盒盖 + 盒盖底缘烫金细边
+  const seam=new THREE.Mesh(new THREE.BoxGeometry(w*1.015,h*.032,d*1.015),giftSeamMat);
+  seam.position.y=lidY-lidH*.52;g.add(seam);
+  const lid=new THREE.Mesh(new THREE.BoxGeometry(w*1.07,lidH,d*1.07),giftBoxMats[mi]);
+  lid.position.y=lidY;g.add(lid);
+  const trim=new THREE.Mesh(new THREE.BoxGeometry(w*1.078,.006,d*1.078),giftTrimMat);
+  trim.position.y=lidY-lidH*.48;g.add(trim);
+  // 十字宽丝带 + 顶部包边
+  const rw=Mn(w,d)*.165,topY=lidY+lidH*.5;
+  const r1=new THREE.Mesh(new THREE.BoxGeometry(w*1.084,h*1.025,rw),giftRibbonMat);
+  r1.position.y=h*.5-.008;g.add(r1);
+  const r2=new THREE.Mesh(new THREE.BoxGeometry(rw,h*1.025,d*1.084),giftRibbonMat);
+  r2.position.y=h*.5-.008;g.add(r2);
+  if(withBow)addLuxuryBow(g,topY,Mn(w,d),withTag);
+  return{g,topY};
+};
+const buildRoundGift=(rad,h,mi,withTag)=>{
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,h,26),giftBoxMats[mi]);
+  body.position.y=h*.5-.012;g.add(body);
+  const lidH=h*.24,lidY=h-lidH*.44-.012;
+  const seam=new THREE.Mesh(new THREE.CylinderGeometry(rad*1.012,rad*1.012,h*.03,26),giftSeamMat);
+  seam.position.y=lidY-lidH*.52;g.add(seam);
+  const lid=new THREE.Mesh(new THREE.CylinderGeometry(rad*1.06,rad*1.06,lidH,26),giftBoxMats[mi]);
+  lid.position.y=lidY;g.add(lid);
+  const trim=new THREE.Mesh(new THREE.TorusGeometry(rad*1.062,.0042,8,28),giftTrimMat);
+  trim.rotation.x=Math.PI/2;trim.position.y=lidY-lidH*.48;g.add(trim);
+  const rw=rad*.30,topY=lidY+lidH*.5;
+  const r1=new THREE.Mesh(new THREE.BoxGeometry(rad*2.14,h*1.025,rw),giftRibbonMat);
+  r1.position.y=h*.5-.008;g.add(r1);
+  const r2=new THREE.Mesh(new THREE.BoxGeometry(rw,h*1.025,rad*2.14),giftRibbonMat);
+  r2.position.y=h*.5-.008;g.add(r2);
+  addLuxuryBow(g,topY,rad*1.85,withTag);
+  return g;
+};
+const giftBoxes=[];
+[
+  {ang:.36,rad:.74,rotY:.22,type:"rect",w:.27,h:.19,d:.24,mi:0,tag:true},
+  {ang:-.52,rad:.78,rotY:-.32,type:"stack",w:.24,h:.17,d:.22,mi:1,mi2:2,tag:true},
+  {ang:1.28,rad:.70,rotY:.55,type:"round",r:.125,h:.19,mi:2,tag:true},
+  {ang:2.38,rad:.75,rotY:-.45,type:"rect",w:.25,h:.22,d:.23,mi:0,tag:false},
+  {ang:-2.30,rad:.72,rotY:.44,type:"rect",w:.22,h:.18,d:.22,mi:2,tag:false},
+  {ang:-1.36,rad:.68,rotY:.16,type:"rect",w:.19,h:.15,d:.18,mi:1,tag:false},
+  {ang:.86,rad:.86,rotY:-.58,type:"rect",w:.145,h:.12,d:.145,mi:0,tag:false}
+].forEach(sp=>{
+  let g;
+  if(sp.type==="round"){
+    g=buildRoundGift(sp.r,sp.h,sp.mi,sp.tag);
+  }else if(sp.type==="stack"){
+    const base=buildRectGift(sp.w,sp.h,sp.d,sp.mi,false,false);
+    g=base.g;
+    const top=buildRectGift(sp.w*.66,sp.h*.68,sp.d*.66,sp.mi2,true,sp.tag);
+    top.g.position.set(0,base.topY+.008,0);
+    top.g.rotation.y=.48;
+    g.add(top.g);
+  }else{
+    g=buildRectGift(sp.w,sp.h,sp.d,sp.mi,true,sp.tag).g;
+  }
+  g.position.set(Cs(sp.ang)*sp.rad,-1.16,Sn(sp.ang)*sp.rad);
+  g.rotation.y=sp.rotY;
+  g.scale.setScalar(.0001);
+  giftGroup.add(g);
+  giftBoxes.push(g);
+});
 
-// ============ 9. 深空繁星 + 2,600 片多景深迎风冬夜飘雪 + 孔明灯 ============
+// 高定珠宝级立体伯利恒金星：精切主星 + 细金丝棱边 + 10 道辐射微芒针 + 双层花丝光环 + 缓慢逆旋天体环 + 20面晶钻芯 + 36颗折射微钻星尘
+const makeFacetStarGeo=(points,outerR,innerR,depthZ)=>{
+  const verts=[],ring=[],total=points*2;
+  for(let i=0;i<total;i++){
+    const a=i*Math.PI/points+Math.PI/2,r=i&1?innerR:outerR;
+    ring.push([Cs(a)*r,Sn(a)*r,0]);
+  }
+  const fTip=[0,0,depthZ],bTip=[0,0,-depthZ];
+  for(let i=0;i<total;i++){
+    const p1=ring[i],p2=ring[(i+1)%total];
+    verts.push(...fTip,...p1,...p2,...bTip,...p2,...p1);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));
+  g.computeVertexNormals();
+  return g;
+};
+const starGroup=new THREE.Group();
+starGroup.position.set(0,1.46,0);
+treeGroup.add(starGroup);
+
+const goldBrightMat=new THREE.MeshStandardMaterial({color:0xffe89e,metalness:.95,roughness:.09,emissive:0xffb838,emissiveIntensity:.46,envMapIntensity:1.65,flatShading:true});
+const goldRoseMat=new THREE.MeshStandardMaterial({color:0xebb454,metalness:.96,roughness:.14,emissive:0xd68420,emissiveIntensity:.26,envMapIntensity:1.55,flatShading:true});
+const goldWireMat=new THREE.LineBasicMaterial({color:0xfff4cf,transparent:true,opacity:.72});
+const gemMat=new THREE.MeshStandardMaterial({color:0xffffff,metalness:.15,roughness:.04,emissive:0xffe8b0,emissiveIntensity:.95,envMapIntensity:1.4,flatShading:true});
+
+// 1) 修长锐利主钻石切面五角星 + 手工金边棱线
+const mainStarGeo=makeFacetStarGeo(5,.198,.052,.056);
+starGroup.add(new THREE.Mesh(mainStarGeo,goldBrightMat));
+starGroup.add(new THREE.LineSegments(new THREE.EdgesGeometry(mainStarGeo,15),goldWireMat));
+
+// 2) 次层 36° 错位细长伯利恒玫瑰金星 + 10 道极细放射金针
+const subStarGeo=makeFacetStarGeo(5,.142,.030,.034);
+const subStar=new THREE.Mesh(subStarGeo,goldRoseMat);
+subStar.rotation.z=Math.PI/5;
+starGroup.add(subStar);
+const needleGeo=new THREE.ConeGeometry(.0055,.155,6);
+needleGeo.translate(0,.0775,0);
+for(let i=0;i<10;i++){
+  const a=i*Math.PI/5+Math.PI/2+Math.PI/10;
+  const nd=new THREE.Mesh(needleGeo,i&1?goldBrightMat:goldRoseMat);
+  nd.rotation.z=a-Math.PI/2;
+  nd.scale.set(1,i&1?.78:.96,1);
+  starGroup.add(nd);
+}
+
+// 3) 双层同心花丝金环 + 镶嵌 10 颗精致微晶珠
+starGroup.add(new THREE.Mesh(new THREE.TorusGeometry(.092,.0036,12,56),goldRoseMat));
+starGroup.add(new THREE.Mesh(new THREE.TorusGeometry(.128,.0026,12,64),goldBrightMat));
+const beadGeo=new THREE.SphereGeometry(.0075,12,12);
+const tipGemGeo=new THREE.OctahedronGeometry(.0095,0);
+for(let i=0;i<5;i++){
+  const a1=i*P/5+Math.PI/2+Math.PI/5;
+  const bd=new THREE.Mesh(beadGeo,gemMat);
+  bd.position.set(Cs(a1)*.092,Sn(a1)*.092,0);
+  starGroup.add(bd);
+  const tg=new THREE.Mesh(tipGemGeo,gemMat);
+  tg.position.set(Cs(a1)*.142,Sn(a1)*.142,0);
+  starGroup.add(tg);
+}
+
+// 4) 缓慢倾斜逆旋的纤细天体星仪环（增加动态珠宝感）
+const starOrbitRing=new THREE.Mesh(new THREE.TorusGeometry(.162,.0022,10,64),goldBrightMat);
+starOrbitRing.rotation.set(.48,.25,0);
+starGroup.add(starOrbitRing);
+
+// 5) 20 面明亮式切割晶钻核心 + 精致金托戒圈
+const centerGem=new THREE.Mesh(new THREE.IcosahedronGeometry(.030,0),gemMat);
+centerGem.scale.set(1,1,1.25);
+starGroup.add(centerGem);
+const bezelFront=new THREE.Mesh(new THREE.TorusGeometry(.034,.0042,10,28),goldRoseMat);
+bezelFront.position.z=.016;
+const bezelBack=bezelFront.clone();bezelBack.position.z=-.016;
+starGroup.add(bezelFront,bezelBack);
+
+// 6) 维多利亚多节车旋雕花托座 + 珠环领口
+const lathePts=[
+  new THREE.Vector2(.036,-.215),new THREE.Vector2(.029,-.195),new THREE.Vector2(.017,-.172),
+  new THREE.Vector2(.023,-.152),new THREE.Vector2(.011,-.128),new THREE.Vector2(.019,-.108),
+  new THREE.Vector2(.009,-.088),new THREE.Vector2(.016,-.066),new THREE.Vector2(.010,-.050)
+];
+starGroup.add(new THREE.Mesh(new THREE.LatheGeometry(lathePts,24),goldRoseMat));
+const collarRing=new THREE.Mesh(new THREE.TorusGeometry(.021,.0032,10,24),goldBrightMat);
+collarRing.rotation.x=Math.PI/2;collarRing.position.y=-.152;
+starGroup.add(collarRing);
+
+// 7) 环绕金星的 36 颗微钻折射闪光星尘
+const N_STARD=36;
+const stDPos=new Float32Array(N_STARD*3),stDPh=new Float32Array(N_STARD);
+for(let i=0;i<N_STARD;i++){
+  const u=R()*2-1,a=R()*P,s=Sq(Mx(0,1-u*u)),rr=.10+R()*.17;
+  stDPos[i*3]=Cs(a)*s*rr;stDPos[i*3+1]=u*rr;stDPos[i*3+2]=Sn(a)*s*rr;
+  stDPh[i]=R()*P;
+}
+const stDGeo=new THREE.BufferGeometry();
+stDGeo.setAttribute("position",new THREE.BufferAttribute(stDPos,3));
+stDGeo.setAttribute("aPh",new THREE.BufferAttribute(stDPh,1));
+const stDMat=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  uniforms:{uTime:{value:0},uDpr:{value:D},uColor:{value:new THREE.Color(1,.94,.76)}},
+  vertexShader:`attribute float aPh;uniform float uTime,uDpr;varying float vA;void main(){vA=pow(.5+.5*sin(uTime*4.2+aPh*3.),6.);vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp((1.2+vA*2.2)*uDpr*(28./max(.8,-mv.z)),1.,6.*uDpr);gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`uniform vec3 uColor;varying float vA;void main(){if(vA<.02)discard;vec2 d=gl_PointCoord-.5;float r=length(d);if(r>.5)discard;float g=exp(-r*r*32.)+(exp(-abs(d.x)*32.)*exp(-abs(d.y)*6.)+exp(-abs(d.y)*32.)*exp(-abs(d.x)*6.))*.3;gl_FragColor=vec4(uColor,g*vA*.85);}`
+});
+starGroup.add(new THREE.Points(stDGeo,stDMat));
+
+const starGlowMat=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  uniforms:{uTime:{value:0},uAudio:{value:0},uColor:{value:new THREE.Color(1,.88,.56)}},
+  vertexShader:`varying vec2 vUv;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(0.,0.,0.,1.);mv.xy+=position.xy*.56;gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`
+    uniform float uTime,uAudio;uniform vec3 uColor;varying vec2 vUv;
+    void main(){
+      vec2 p=vUv-.5;float r=length(p);if(r>.5)discard;
+      float rot=uTime*.18,c=cos(rot),s=sin(rot);
+      vec2 q=mat2(c,-s,s,c)*p;
+      float cross4=exp(-abs(p.x)*44.)*exp(-abs(p.y)*5.5)+exp(-abs(p.y)*44.)*exp(-abs(p.x)*5.5);
+      float diag4=(exp(-abs(q.x+q.y)*36.)*exp(-abs(q.x-q.y)*8.)+exp(-abs(q.x-q.y)*36.)*exp(-abs(q.x+q.y)*8.))*.45;
+      float core=exp(-r*r*26.)*.75;
+      float alpha=(cross4*.42+diag4*.35+core)*(.68+uAudio*.24)*smoothstep(.5,.12,r);
+      gl_FragColor=vec4(uColor,alpha);
+    }`
+});
+starGroup.add(new THREE.Mesh(new THREE.PlaneGeometry(1,1),starGlowMat));
+starGroup.add(new THREE.PointLight(0xffd87a,1.4,3.4));
+
+// ============ 9. 繁星 / 飘雪 / 镜头落雪大光斑(Lens Bokeh) / 孔明灯 ============
 const N_BG_STARS=900;
 const bsPos=new Float32Array(N_BG_STARS*3),bsPh=new Float32Array(N_BG_STARS);
 for(let i=0;i<N_BG_STARS;i++){
@@ -1051,7 +1808,51 @@ const snowMat=new THREE.ShaderMaterial({
 });
 scene.add(new THREE.Points(snowGeo,snowMat));
 
-// 3D 孔明灯
+// 镜头前景落雪大散景光斑（影院模式下模拟雪花贴近 35mm 镜头融化消散的光学散景）
+const N_BOKEH=26;
+const bkPos=new Float32Array(N_BOKEH*3),bkMeta=new Float32Array(N_BOKEH*4);
+for(let i=0;i<N_BOKEH;i++){
+  bkPos[i*3]=(R()-.5)*2.0;bkPos[i*3+1]=(R()-.5)*1.4;bkPos[i*3+2]=0;
+  bkMeta[i*4]=.06+R()*.08;      // 下落周期速度
+  bkMeta[i*4+1]=26+R()*44;      // 大圆散景尺寸
+  bkMeta[i*4+2]=R()*P;          // 相位
+  bkMeta[i*4+3]=R();            // 暖金/冰蓝色彩混合
+}
+const bkGeo=new THREE.BufferGeometry();
+bkGeo.setAttribute("position",new THREE.BufferAttribute(bkPos,3));
+bkGeo.setAttribute("aMeta",new THREE.BufferAttribute(bkMeta,4));
+const bkMat=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,
+  uniforms:{uTime:{value:0},uDpr:{value:D},uCinema:{value:0},uWarm:{value:new THREE.Color()},uSnowTint:{value:new THREE.Color()}},
+  vertexShader:`
+    attribute vec4 aMeta;
+    uniform float uTime,uDpr,uCinema;uniform vec3 uWarm,uSnowTint;
+    varying vec3 vCol;varying float vA;
+    void main(){
+      float cy=fract(uTime*aMeta.x+aMeta.z/6.2832);
+      float x=position.x+sin(uTime*.35+aMeta.z)*.16-cy*.18;
+      float y=1.1-cy*2.2;
+      float life=smoothstep(0.,.18,cy)*smoothstep(1.,.65,cy);
+      vCol=mix(uSnowTint,uWarm,aMeta.w*.75);
+      vA=life*uCinema*.19;
+      gl_PointSize=min(aMeta.y*uDpr*(.85+cy*.35),64.*uDpr);
+      gl_Position=vec4(x,y,0.,1.);
+    }`,
+  fragmentShader:`
+    varying vec3 vCol;varying float vA;
+    void main(){
+      if(vA<.005)discard;
+      float r=length(gl_PointCoord-.5);if(r>.5)discard;
+      // 35mm 镜头真实二线性微亮边缘散景圆环
+      float disc=smoothstep(.5,.36,r)*.55;
+      float rim=smoothstep(.48,.40,r)*smoothstep(.26,.40,r)*.45;
+      gl_FragColor=vec4(vCol,(disc+rim)*vA);
+    }`
+});
+const bokehPoints=new THREE.Points(bkGeo,bkMat);
+bokehPoints.frustumCulled=false;
+scene.add(bokehPoints);
+
 const N_LANTERN=28;
 const lanPos=new Float32Array(N_LANTERN*3),lanMeta=new Float32Array(N_LANTERN*3);
 for(let i=0;i<N_LANTERN;i++){
@@ -1086,7 +1887,355 @@ const lanMat=new THREE.ShaderMaterial({
 });
 scene.add(new THREE.Points(lanGeo,lanMat));
 
-// ============ 10. 3D 物理烟花系统 ============
+// ============ 9.5 3D 写实许愿流星雨（连续光刃尾迹）& 电影级动态奔跃麋鹿雪橇 ============
+// 1) 写实连续光带流星：每颗流星是一个沿速度矢量动态对齐的 3D 细长光刃面片（绝非点状虚线）
+const MAX_METEORS=28;
+const meteorMeshes=[];
+const meteorRibbonGeo=new THREE.PlaneGeometry(1,1,1,1);
+const makeMeteorMat=()=>new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+  uniforms:{uFade:{value:0},uColor:{value:new THREE.Color(1,.92,.76)},uCore:{value:new THREE.Color(1,1,1)}},
+  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`
+    uniform float uFade;uniform vec3 uColor,uCore;varying vec2 vUv;
+    void main(){
+      if(uFade<.005)discard;
+      // vUv.x: 0=尾端, 1=炽热流星头; vUv.y: 0..1 横向截面
+      float along=vUv.x;
+      float across=abs(vUv.y-.5)*2.;
+      // 尾迹从头部极亮细针向尾端丝滑收尖淡出
+      float width=mix(.06,.52,pow(along,1.6));
+      float coreLine=exp(-pow(across/max(.02,width*.32),2.))*pow(along,1.9);
+      float aura=exp(-pow(across/max(.04,width),2.))*pow(along,1.35)*.55;
+      // 头部炽热电离光核 + 极细微闪芒
+      float head=exp(-pow((along-.95)*14.,2.))*exp(-across*across*10.);
+      vec3 col=mix(uColor,uCore,clamp(coreLine*.8+head,0.,1.));
+      float alpha=(coreLine*1.15+aura+head*1.35)*smoothstep(0.,.18,along)*smoothstep(1.,.96,along)*uFade;
+      gl_FragColor=vec4(col*1.25,clamp(alpha,0.,1.));
+    }`
+});
+for(let i=0;i<MAX_METEORS;i++){
+  const m=new THREE.Mesh(meteorRibbonGeo,makeMeteorMat());
+  m.visible=false;m.frustumCulled=false;
+  scene.add(m);
+  meteorMeshes.push(m);
+}
+// 伴随流星尾端的极细碎电离余烬微粒
+const MAX_MT_SPARKS=380;
+const mtSpPos=new Float32Array(MAX_MT_SPARKS*3),mtSpCol=new Float32Array(MAX_MT_SPARKS*3),mtSpSz=new Float32Array(MAX_MT_SPARKS);
+const mtSpGeo=new THREE.BufferGeometry();
+mtSpGeo.setAttribute("position",new THREE.BufferAttribute(mtSpPos,3));
+mtSpGeo.setAttribute("aCol",new THREE.BufferAttribute(mtSpCol,3));
+mtSpGeo.setAttribute("aSize",new THREE.BufferAttribute(mtSpSz,1));
+const mtMat=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  uniforms:{uDpr:{value:D}},
+  vertexShader:`attribute vec3 aCol;attribute float aSize;uniform float uDpr;varying vec3 vCol;void main(){vCol=aCol;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(aSize*uDpr*(95./max(1.,-mv.z)),0.,10.*uDpr);gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`varying vec3 vCol;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;gl_FragColor=vec4(vCol,exp(-r*r*20.));}`
+});
+scene.add(new THREE.Points(mtSpGeo,mtMat));
+
+const METEORS=[],MT_SPARKS=[];
+const spawnMeteor=instant=>{
+  if(METEORS.length>=MAX_METEORS)return;
+  const dir=rn()<.82?1:-1;
+  const sx=instant?((rn()-.5)*5.5-dir*1.8):((rn()-.5)*9.5-dir*3.6);
+  const sy=instant?(2.6+rn()*2.2):(3.0+rn()*3.2);
+  const sz=-8.5-rn()*6.0;
+  const spd=5.4+rn()*2.6;
+  METEORS.push({
+    x:sx,y:sy,z:sz,
+    vx:dir*spd,vy:-spd*(.26+rn()*.15),vz:(rn()-.5)*1.0,
+    len:2.4+rn()*1.7,w:.15+rn()*.07,
+    age:instant?.06:0,life:2.0+rn()*.85,warm:rn()<.58,emit:0
+  });
+};
+const showerTimers=[];
+const clearShowerTimers=()=>{showerTimers.forEach(clearTimeout);showerTimers.length=0;};
+const meteorShower=()=>{
+  clearShowerTimers();
+  AudioEngine.sfxMeteor();
+  // 背景流星雨齐射：先划出 2~3 颗，再分批柔美连发，并在隐藏/丢上下文时自动跳过
+  const initCount=RM?2:3,waveCount=RM?6:14;
+  for(let k=0;k<initCount;k++)spawnMeteor(true);
+  for(let i=0;i<waveCount;i++){
+    showerTimers.push(setTimeout(()=>{if(!document.hidden&&!S.lost)spawnMeteor(false);},120+i*155+rn()*90));
+  }
+};
+
+// 2) 电影级贝塞尔精绘「4 帧奔跃麋鹿 + 维多利亚雕花雪橇 + 船头暖光提灯」剪影动画精灵表
+const makeSleighFrames=()=>{
+  const frames=[];
+  for(let f=0;f<4;f++){
+    const cv=document.createElement("canvas");
+    cv.width=1024;cv.height=280;
+    const c=cv.getContext("2d");
+    c.clearRect(0,0,1024,280);
+
+    // 柔和月光轮廓光层
+    const drawScene=(mode)=>{
+      c.save();
+      if(mode==="rim"){
+        c.strokeStyle="rgba(255,232,175,0.62)";
+        c.lineWidth=3.2;c.lineCap="round";c.lineJoin="round";
+        c.shadowColor="rgba(255,214,130,0.65)";c.shadowBlur=12;
+      }else{
+        c.fillStyle="#080d1a";
+        c.strokeStyle="#080d1a";
+        c.lineWidth=2;c.lineCap="round";c.lineJoin="round";
+      }
+      const paint=()=>{if(mode==="fill")c.fill();else c.stroke();};
+
+      // ---- 维多利亚雕花卷边雪橇（左侧 x=60..285） ----
+      // 优雅的双层金属弯撬滑板与支架
+      c.beginPath();
+      c.moveTo(64,214);
+      c.bezierCurveTo(132,226,228,224,284,208);
+      c.bezierCurveTo(312,200,322,178,308,166);
+      c.bezierCurveTo(298,158,288,168,296,176);
+      c.stroke();
+      // 滑板立柱
+      c.beginPath();
+      c.moveTo(116,216);c.lineTo(124,194);
+      c.moveTo(222,216);c.lineTo(228,194);
+      c.stroke();
+      // 雕花车厢主体（前低后高 S 型卷草曲线）
+      c.beginPath();
+      c.moveTo(92,196);
+      c.bezierCurveTo(72,172,74,136,96,124);
+      c.bezierCurveTo(106,118,112,126,104,134);
+      c.bezierCurveTo(102,150,126,158,166,156);
+      c.bezierCurveTo(206,154,234,138,256,126);
+      c.bezierCurveTo(272,118,284,134,274,154);
+      c.bezierCurveTo(266,176,254,194,238,196);
+      c.closePath();
+      paint();
+
+      // 饱满的礼物袋（柔和起伏）
+      c.beginPath();
+      c.moveTo(106,150);
+      c.bezierCurveTo(96,120,122,94,150,104);
+      c.bezierCurveTo(168,110,174,132,166,155);
+      c.closePath();
+      paint();
+
+      // 圣诞老人剪影（披风随风向后飘扬 + 优雅尖帽 + 挥手执缰姿态）
+      c.beginPath();
+      c.moveTo(164,156);
+      c.bezierCurveTo(166,124,182,106,204,110);
+      c.bezierCurveTo(222,114,228,136,222,154);
+      c.closePath();
+      paint();
+      // 飘动披风与围巾尾端
+      const capeWave=Math.sin(f*Math.PI*.5)*6;
+      c.beginPath();
+      c.moveTo(176,120);
+      c.bezierCurveTo(148,114+capeWave,124,126-capeWave,102,118+capeWave);
+      c.bezierCurveTo(126,134-capeWave*.5,152,136,176,134);
+      c.closePath();
+      paint();
+      // 头部 + 垂尖圣诞帽
+      c.beginPath();c.arc(204,96,12,0,P);paint();
+      c.beginPath();
+      c.moveTo(192,92);c.quadraticCurveTo(202,68,216,84);
+      c.quadraticCurveTo(190,74,174,84+capeWave*.4);
+      c.quadraticCurveTo(188,88,194,94);
+      c.closePath();paint();
+
+      // ---- 4 只修长优雅的奔跃驯鹿（带真实四肢屈伸步态 + 多叉鹿角） ----
+      const drawStag=(x,y,sc,phase)=>{
+        c.save();c.translate(x,y);c.scale(sc,sc);
+        const g1=Math.sin(phase),g2=Math.cos(phase);
+        // 修长收腰躯干（胸阔腰细、臀部饱满）
+        c.beginPath();
+        c.moveTo(-34,-2);
+        c.bezierCurveTo(-24,-14,10,-16,32,-8);
+        c.bezierCurveTo(42,-4,42,8,30,13);
+        c.bezierCurveTo(12,16,-8,10,-26,12);
+        c.bezierCurveTo(-38,13,-42,4,-34,-2);
+        c.closePath();
+        paint();
+        // 优雅上扬脖颈与鹿首
+        c.beginPath();
+        c.moveTo(22,-10);
+        c.bezierCurveTo(32,-26,42,-42,50,-48);
+        c.bezierCurveTo(58,-52,68,-47,70,-42);
+        c.bezierCurveTo(68,-36,58,-34,50,-32);
+        c.bezierCurveTo(44,-22,38,-8,30,6);
+        c.closePath();
+        paint();
+        // 小巧立耳 + 翘尾
+        c.beginPath();c.moveTo(46,-46);c.lineTo(40,-56);c.lineTo(50,-49);c.closePath();paint();
+        c.beginPath();c.moveTo(-34,-2);c.quadraticCurveTo(-44,-10,-42,-2);c.closePath();paint();
+
+        // 精致多叉驯鹿角
+        c.beginPath();
+        c.moveTo(48,-48);c.bezierCurveTo(44,-66,34,-76,24,-80);
+        c.moveTo(41,-64);c.lineTo(30,-66);
+        c.moveTo(35,-72);c.lineTo(36,-84);
+        c.moveTo(52,-48);c.bezierCurveTo(56,-68,66,-76,74,-78);
+        c.moveTo(58,-64);c.lineTo(68,-64);
+        c.moveTo(64,-72);c.lineTo(62,-84);
+        c.stroke();
+
+        // 写实双关节奔跃四肢（随步态 phase 自然前后伸展与收蹄）
+        const leg=(ox,oy,kx,ky,fx,fy)=>{
+          c.beginPath();
+          c.moveTo(ox,oy);c.quadraticCurveTo(kx,ky,fx,fy);
+          c.stroke();
+        };
+        const prevW=c.lineWidth;
+        c.lineWidth=mode==="rim"?3.8:5.2;
+        // 前双腿（前伸跃起）
+        leg(26,8, 42+g1*12,24-g2*6, 62+g1*18,18+g2*14);
+        leg(20,10, 32-g1*10,28+g2*5, 48-g1*14,34-g2*10);
+        // 后双腿（蹬空后舒）
+        leg(-26,8, -42-g1*12,26+g2*6, -64-g1*18,22-g2*12);
+        leg(-20,10, -32+g1*10,30-g2*5, -50+g1*14,36+g2*8);
+        c.lineWidth=prevW;
+        c.restore();
+      };
+
+      const pBase=f*Math.PI*.5;
+      drawStag(420,174,.78,pBase);
+      drawStag(565,158,.83,pBase+1.1);
+      drawStag(720,142,.88,pBase+2.2);
+      drawStag(885,126,.94,pBase+3.3);
+      c.restore();
+    };
+
+    // 先绘暖金月光轮廓，再叠深邃剪影本体
+    drawScene("rim");
+    drawScene("fill");
+
+    // 极细腻的金色缰绳与雪橇船头微亮暖灯 + 领头鲁道夫微红光点
+    c.save();
+    c.strokeStyle="rgba(255,224,155,0.45)";c.lineWidth=1.6;
+    c.beginPath();c.moveTo(228,128);c.quadraticCurveTo(540,185,930,96);c.stroke();
+    // 雪橇船头暖光提灯
+    const lg=c.createRadialGradient(280,126,1,280,126,22);
+    lg.addColorStop(0,"rgba(255,248,210,1)");lg.addColorStop(.35,"rgba(255,196,88,.65)");lg.addColorStop(1,"rgba(255,180,60,0)");
+    c.fillStyle=lg;c.beginPath();c.arc(280,126,22,0,P);c.fill();
+    // 领头鲁道夫柔和红光鼻尖
+    const rg=c.createRadialGradient(950,86,1,950,86,14);
+    rg.addColorStop(0,"rgba(255,120,110,1)");rg.addColorStop(.4,"rgba(255,60,60,.55)");rg.addColorStop(1,"rgba(255,40,40,0)");
+    c.fillStyle=rg;c.beginPath();c.arc(950,86,14,0,P);c.fill();
+    c.restore();
+
+    // 从高精度贝塞尔剪影中提取「星星点点」3D 粒子星座（按语义分桶 + 空间排序均匀对应，避免切帧噪点闪烁）
+    const img=c.getImageData(0,0,1024,280).data;
+    const edgePts=[],fillPts=[],rudPts=[],lanPts=[];
+    for(let y=2;y<278;y+=2){
+      for(let x=2;x<1022;x+=2){
+        const idx=(y*1024+x)*4,a=img[idx+3];
+        if(a<90)continue;
+        const isEdge=(img[((y-2)*1024+x)*4+3]<90||img[((y+2)*1024+x)*4+3]<90||img[(y*1024+x-2)*4+3]<90||img[(y*1024+x+2)*4+3]<90);
+        const r=img[idx],g=img[idx+1],b=img[idx+2];
+        const kind=(r>200&&g<130)?2:(r>220&&g>180&&b<160&&x>255&&x<305&&y>104&&y<148)?3:(isEdge?1:0);
+        if(kind===2)rudPts.push([x,y,2]);
+        else if(kind===3)lanPts.push([x,y,3]);
+        else if(isEdge)edgePts.push([x,y,1]);
+        else fillPts.push([x,y,0]);
+      }
+    }
+    const spatialSort=(a,b)=>((a[0]/18)|0)-((b[0]/18)|0)||(a[1]-b[1])||(a[0]-b[0]);
+    rudPts.sort(spatialSort);lanPts.sort(spatialSort);edgePts.sort(spatialSort);fillPts.sort(spatialSort);
+    const N_SSTAR=1050,nRud=12,nLan=18,nEdge=665,nFill=N_SSTAR-nRud-nLan-nEdge;
+    if(!frames._shared){
+      const zArr=new Float32Array(N_SSTAR),meta=new Float32Array(N_SSTAR*4);
+      for(let i=0;i<N_SSTAR;i++){
+        const k=i<nRud?2:i<nRud+nLan?3:i<nRud+nLan+nEdge?1:0;
+        zArr[i]=(R()-.5)*.16;
+        meta[i*4]=k; // 0=内部星尘, 1=轮廓亮星, 2=鲁道夫红星, 3=船头暖灯星
+        meta[i*4+1]=k>=2?(1.6+R()*.8):(k===1?(.95+R()*.75):(.65+R()*.55));
+        meta[i*4+2]=R()*P;
+        meta[i*4+3]=R();
+      }
+      frames._shared={zArr,meta};
+    }
+    const {zArr}=frames._shared;
+    const pos=new Float32Array(N_SSTAR*3);
+    const fillBucket=(src,start,count,fallback)=>{
+      const arr=src.length?src:fallback;
+      for(let k=0;k<count;k++){
+        const pt=arr.length?arr[Math.floor((k+.5)*arr.length/count)]:[512,140,0];
+        const i=start+k;
+        pos[i*3]=(pt[0]/1024-.5)*6.0;
+        pos[i*3+1]=(.5-pt[1]/280)*1.66;
+        pos[i*3+2]=zArr[i];
+      }
+    };
+    fillBucket(rudPts,0,nRud,edgePts);
+    fillBucket(lanPts,nRud,nLan,edgePts);
+    fillBucket(edgePts,nRud+nLan,nEdge,fillPts);
+    fillBucket(fillPts,nRud+nLan+nEdge,nFill,edgePts);
+    frames.push({pos});
+  }
+  return frames;
+};
+
+const sleighFrames=makeSleighFrames();
+const sleighGeo=new THREE.BufferGeometry();
+sleighGeo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(sleighFrames[0].pos),3));
+sleighGeo.setAttribute("aMeta",new THREE.BufferAttribute(new Float32Array(sleighFrames._shared.meta),4));
+const sleighMat=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  uniforms:{uTime:{value:0},uDpr:{value:D},uOpacity:{value:0},uWarm:{value:new THREE.Color(1,.88,.54)},uSnow:{value:new THREE.Color(.82,.92,1.)}},
+  vertexShader:`
+    attribute vec4 aMeta;
+    uniform float uTime,uDpr,uOpacity;uniform vec3 uWarm,uSnow;
+    varying vec3 vCol;varying float vA;
+    void main(){
+      float kind=aMeta.x,sz=aMeta.y,ph=aMeta.z,rn=aMeta.w;
+      float tw=.42+.58*pow(.5+.5*sin(uTime*(3.5+rn*4.5)+ph),3.5);
+      vec3 c=mix(uWarm,uSnow,rn*.38)*.52;
+      if(kind>2.5)c=vec3(1.,.90,.55)*.92;
+      else if(kind>1.5)c=vec3(1.,.28,.24)*.95;
+      else if(kind>.5)c=mix(uWarm,vec3(1.,.96,.88),.35)*.68;
+      vCol=c;
+      vA=uOpacity*(kind>1.5?(.55+.35*tw):(kind>.5?(.22+.36*tw):(.10+.22*tw)));
+      vec4 mv=modelViewMatrix*vec4(position,1.);
+      gl_PointSize=clamp(sz*uDpr*(42./max(1.,-mv.z)),1.0,4.8*uDpr);
+      gl_Position=projectionMatrix*mv;
+    }`,
+  fragmentShader:`
+    varying vec3 vCol;varying float vA;
+    void main(){
+      if(vA<.01)discard;
+      vec2 d=gl_PointCoord-.5;float r=length(d);if(r>.5)discard;
+      float core=exp(-r*r*42.);
+      float cross4=(exp(-abs(d.x)*34.)*exp(-abs(d.y)*8.)+exp(-abs(d.y)*34.)*exp(-abs(d.x)*8.))*.14;
+      gl_FragColor=vec4(vCol,(core+cross4)*vA);
+    }`
+});
+const sleighMesh=new THREE.Points(sleighGeo,sleighMat);
+sleighMesh.visible=false;sleighMesh.frustumCulled=false;
+scene.add(sleighMesh);
+
+// 双层魔法金色星尘尾迹（丝滑光尘 + 漂浮闪钻）
+const N_SL_DUST=520;
+const slPos=new Float32Array(N_SL_DUST*3),slCol=new Float32Array(N_SL_DUST*3),slSize=new Float32Array(N_SL_DUST);
+const slGeo=new THREE.BufferGeometry();
+slGeo.setAttribute("position",new THREE.BufferAttribute(slPos,3));
+slGeo.setAttribute("aCol",new THREE.BufferAttribute(slCol,3));
+slGeo.setAttribute("aSize",new THREE.BufferAttribute(slSize,1));
+const slMat=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  uniforms:{uDpr:{value:D}},
+  vertexShader:`attribute vec3 aCol;attribute float aSize;uniform float uDpr;varying vec3 vCol;void main(){vCol=aCol;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(aSize*uDpr*(52./max(1.,-mv.z)),0.,6.5*uDpr);gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`varying vec3 vCol;void main(){vec2 d=gl_PointCoord-.5;float r=length(d);if(r>.5)discard;float g=exp(-r*r*22.);gl_FragColor=vec4(vCol,g);}`
+});
+scene.add(new THREE.Points(slGeo,slMat));
+
+const SL_PARTS=[];
+const SL={active:false,t:0,dur:10.5,dir:1,emitAcc:0,frameIdx:0,nextIn:2.2};let nextMeteorIn=.8,nextShowerIn=14+rn()*8;
+const launchSleigh=()=>{
+  SL.active=true;SL.t=0;SL.dir=rn()<.75?1:-1;SL.emitAcc=0;
+  sleighMesh.visible=true;
+  AudioEngine.sfxSleigh();
+};
+
+// ============ 10. 3D 烟花 ============
 const MAX_FW_PTS=3600;
 const fwPos=new Float32Array(MAX_FW_PTS*3),fwCol=new Float32Array(MAX_FW_PTS*3),fwSize=new Float32Array(MAX_FW_PTS);
 const fwGeo=new THREE.BufferGeometry();
@@ -1112,18 +2261,18 @@ const spawnFirework=(wx,wy,wz,quiet)=>{
   }
   FW.push({x:wx,y:wy,z:wz,age:0,sparks});
   if(!quiet){
-    S.shake=Mn(.10,S.shake+.045);
-    S.flash=Mn(.85,S.flash+.52);
+    if(!RM)S.shake=Mn(.10,S.shake+.045);
+    S.flash=Mn(RM?.12:.85,S.flash+(RM?.06:.52));
     AudioEngine.sfxFirework();
   }else{
-    S.flash=Mn(.5,S.flash+.28);
+    S.flash=Mn(RM?.08:.5,S.flash+(RM?.04:.28));
   }
 };
 const salvo=()=>{
   [[-1.95,1.4,-2.8],[1.9,1.5,-2.6],[-.95,1.9,-3.3],[1.0,1.8,-3.1]].forEach((p,i)=>setTimeout(()=>spawnFirework(p[0],p[1],p[2]),i*210));
 };
 
-// ============ 11. 主题同步 & 重播入场 ============
+// ============ 11. 主题、三幕式影院导演编排 & 重播 ============
 const applyTheme=()=>{
   const T=THEMES[S.th];
   skyMat.uniforms.uTop.value.setRGB(...T.skyTop);
@@ -1146,89 +2295,272 @@ const applyTheme=()=>{
   lMat.uniforms.uGarland.value.setRGB(...T.garland);
   snowMat.uniforms.uWarm.value.setRGB(...T.warm);
   snowMat.uniforms.uSnowTint.value.setRGB(...T.snowTint);
+  bkMat.uniforms.uWarm.value.setRGB(...T.warm);
+  bkMat.uniforms.uSnowTint.value.setRGB(...T.snowTint);
   compMat.uniforms.uFlareColor.value.setRGB(...T.garland);
+  sleighMat.uniforms.uWarm.value.setRGB(...T.garland);sleighMat.uniforms.uSnow.value.setRGB(...T.snowTint);
+  starGlowMat.uniforms.uColor.value.setRGB(...T.garland);
+  stDMat.uniforms.uColor.value.setRGB(...T.garland);
   warmTreeLight.color.setRGB(...T.warm);
   T.orbs.forEach((hex,i)=>{orbMats[i].color.setHex(hex);orbMats[i].emissive.setHex(hex);});
+  T.gifts.forEach((hex,i)=>{giftBoxMats[i].color.setHex(hex);});
+  giftRibbonMat.color.setRGB(...T.garland);
+  giftRibbonMat.emissive.setRGB(T.warm[0]*.28,T.warm[1]*.22,T.warm[2]*.14);
+  giftTrimMat.color.setRGB(Mn(1,T.garland[0]*1.05),Mn(1,T.garland[1]*1.05),Mn(1,T.garland[2]*1.05));
+  giftTrimMat.emissive.setRGB(T.warm[0]*.24,T.warm[1]*.20,T.warm[2]*.12);
 };
 applyTheme();
 
+const clearGiftTimers=()=>{clearTimeout(gt);clearTimeout(S.gt2);gt=0;S.gt2=0;};
+const clearCinemaTimers=()=>{S.cTimers.forEach(clearTimeout);S.cTimers=[];};
+const flashCutVeil=()=>{
+  if(RM)return;
+  const fv=$("fveil");if(!fv)return;
+  fv.classList.add("on");
+  clearTimeout(S.fvT);S.fvT=setTimeout(()=>fv.classList.remove("on"),360);
+};
+const getSubLines=()=>{
+  const parts=S.msg.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  return [`Merry Christmas · To ${S.to}`,...parts,`From ${S.fr} · 愿冬夜星光常伴`];
+};
+const updateSub=()=>{
+  const el=$("csub");if(!el||!S.cinema)return;
+  const lines=getSubLines();
+  el.classList.remove("on");
+  if(S.subIdx>=lines.length)return;
+  S.cTimers.push(setTimeout(()=>{
+    if(!S.cinema)return;
+    el.textContent=lines[S.subIdx];
+    el.classList.add("on");
+    S.subIdx++;
+    if(S.subIdx<lines.length)S.cTimers.push(setTimeout(updateSub,4600));
+  },650));
+};
+const finishCinema=()=>{
+  if(!S.cinema)return;
+  clearCinemaTimers();clearGiftTimers();clearTimeout(S.fwTimer);clearTimeout(S.fvT);
+  S.cinema=0;
+  const el=$("csub"),ct=$("ctitle"),fv=$("fveil");
+  if(fv)fv.classList.remove("on");
+  if(el)el.classList.remove("on");
+  if(ct)ct.classList.remove("on");
+  S.ln=S.lnSave;
+  S.md=0;S.ldT=0;
+  S.targetLookY=.04;
+  if(S.camSave){S.targetZm=S.camSave.zm;S.rxT=S.camSave.rx;S.camSave=null;}
+  AudioEngine.setWind(false);
+  S.cMusic=0;
+  sy();
+  AudioEngine.sfxChime(true);
+  opC();
+};
+const startCinemaSequence=()=>{
+  clearCinemaTimers();
+  const el=$("csub"),ct=$("ctitle");
+  S.cinemaTime=0;S.cinemaAct=-1;S.subIdx=0;
+  S.ln=S.lnSave;
+  if(el){el.classList.remove("on");el.textContent="";}
+  // 1) 片头题名卡（2.2 秒缓缓浮现后淡入飘雪）
+  if(ct){
+    $("ctTo").textContent="FOR  "+S.to;
+    ct.classList.add("on");
+    S.cTimers.push(setTimeout(()=>ct.classList.remove("on"),2300));
+  }
+  // 2) 黑边电影字幕 + 孔明灯 + 远空烟花编排
+  S.cTimers.push(setTimeout(updateSub,2600));
+};
+const toggleCinema=()=>{
+  clearCinemaTimers();clearGiftTimers();clearTimeout(S.fwTimer);clearTimeout(S.fvT);
+  S.cinema^=1;
+  const el=$("csub"),ct=$("ctitle"),fv=$("fveil");
+  if(fv)fv.classList.remove("on");
+  if(S.cinema){
+    S.lnSave=S.ln;
+    S.md=0;S.ldT=0;cl();
+    S.lastInteract=-10;
+    S.assemble=0;S.starBurstDone=false;
+    S.targetLookY=.06;
+    if(!S.camSave)S.camSave={rx:S.rx,zm:S.targetZm};
+    S.rxT=null;
+    S.cMusic=!S.mu;
+    if(!S.mu)AudioEngine.toggle();
+    else AudioEngine.setWind(true);
+    startCinemaSequence();
+    sy();
+  }else{
+    if(el)el.classList.remove("on");
+    if(ct)ct.classList.remove("on");
+    S.ln=S.lnSave;
+    S.targetLookY=.04;
+    if(S.camSave){S.targetZm=S.camSave.zm;S.rxT=S.camSave.rx;S.camSave=null;}
+    if(S.md===1){S.md=0;}
+    if(S.cMusic&&S.mu)AudioEngine.toggle();
+    else AudioEngine.setWind(false);
+    S.cMusic=0;
+    sy();bumpHud();
+  }
+};
+$("cmini").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const a=b.dataset.ca;
+  if(a==="mu"){S.cMusic=0;AudioEngine.toggle();}
+  else if(a==="rp")replayIntro();
+  else if(a==="fw")salvo();
+  else if(a==="sh")copyPremiereLink();
+  else if(a==="ex")toggleCinema();
+};
 const replayIntro=()=>{
-  S.md=0;S.ldT=0;cl();sy();
+  clearGiftTimers();
+  S.md=0;S.ldT=0;cl();
   S.assemble=0;S.starBurstDone=false;
+  if(S.cinema){
+    clearTimeout(S.fvT);
+    const fv=$("fveil");if(fv)fv.classList.remove("on");
+    S.lastInteract=-10;
+    startCinemaSequence();
+  }
+  sy();
   AudioEngine.sfxChime(false);
 };
 
 // ============ 12. 贺卡、定制弹窗与交互 ============
 const opC=()=>{
   bumpHud();
-  $("mb").innerHTML=`<div style="font-size:11px;letter-spacing:.22em;color:var(--a)">CHRISTMAS GIFT · 专属冬夜信笺</div><em>Merry Christmas</em><div style="color:var(--a);letter-spacing:.18em;font-size:14px">To  ${ec(S.to)}</div><p>${ec(S.msg)}</p><div class="fr">From  ${ec(S.fr)}</div><div class="r"><button class="b o" id="g1">✧ 再放一场烟花</button><button class="b" id="g2">收起贺卡</button></div>`;
+  cleanupSparkles($("mb"));
+  $("mb").innerHTML=`<div class="card-kicker">CHRISTMAS GIFT · 专属冬夜信笺</div><em>Merry Christmas</em><div class="card-to">To  ${ec(S.to)}</div><div class="card-sep">✦</div><p>${ec(S.msg)}</p><div class="fr">From  ${ec(S.fr)}</div><div class="r"><button class="b o" id="g1">✧ 再放一场烟花</button><button class="b" id="g2">收起贺卡</button></div>`;
   $("m").classList.add("o");
+  sparkleTitle($("mb").querySelector("em"),10);
   $("g1").onclick=()=>{cl();S.md=0;S.ldT=0;sy();salvo();};
   $("g2").onclick=()=>{cl();S.md=0;S.ldT=0;sy();};
 };
 const opE=()=>{
   bumpHud();
-  $("mb").innerHTML=`<h3>定制专属圣诞树</h3><label>收件人名字（To）</label><input id="i1" maxlength="20"><label>你的落款（From）</label><input id="i3" maxlength="20"><label>3D 礼盒里的悄悄话（点拆礼盒弹出）</label><textarea id="i2" rows="3" maxlength="120"></textarea><div class="r"><button class="b" id="e1">取消</button><button class="b o" id="e2">保存点亮</button></div>`;
+  cleanupSparkles($("mb"));
+  $("mb").innerHTML=`<h3>定制专属圣诞树</h3><label>收件人名字（To）</label><input id="i1" maxlength="20"><label>你的落款（From）</label><input id="i3" maxlength="20"><label>3D 礼盒 / 影院字幕里的悄悄话</label><textarea id="i2" rows="3" maxlength="120"></textarea><div class="r"><button class="b" id="e1">取消</button><button class="b" id="e3">↗ 复制首映链接</button><button class="b o" id="e2">保存点亮</button></div>`;
   $("i1").value=S.to;$("i3").value=S.fr;$("i2").value=S.msg;
   $("m").classList.add("o");
-  $("e1").onclick=cl;
-  $("e2").onclick=()=>{
+  const saveVals=()=>{
     S.to=$("i1").value.trim()||"想见的人";
     S.fr=$("i3").value.trim()||"一直想见你的人";
     S.msg=$("i2").value.trim()||S.msg;
-    sy();cl();salvo();
+    sy();syncURL();
   };
+  $("e1").onclick=cl;
+  $("e3").onclick=()=>{saveVals();copyPremiereLink();};
+  $("e2").onclick=()=>{saveVals();cl();salvo();};
 };
 const setMode=m=>{
-  clearTimeout(gt);
+  clearGiftTimers();
   S.md=S.md===m?0:m;S.ldT=0;cl();sy();
   if(S.md!==0)S.assemble=1;
   AudioEngine.sfxChime(S.md===3);
-  if(S.md===3)gt=setTimeout(()=>{S.ldT=1;salvo();AudioEngine.sfxChime(true);setTimeout(opC,760);},950);
+  if(S.md===3){
+    gt=setTimeout(()=>{
+      if(S.md!==3)return;
+      S.ldT=1;salvo();AudioEngine.sfxChime(true);
+      S.gt2=setTimeout(()=>{if(S.md===3&&!S.cinema)opC();},760);
+    },950);
+  }
 };
 
 $("dk").onclick=e=>{
   bumpHud();
   const b=e.target.closest("button");if(!b)return;
   const d=b.dataset;
-  if(d.t){S.th=+d.t;applyTheme();sy();}
+  if(d.t){S.th=+d.t;applyTheme();sy();syncURL();}
   else if(d.m)setMode(+d.m);
   else if(d.a==="1")salvo();
-  else if(d.a==="2"){S.ln^=1;sy();}
   else if(d.a==="3")opE();
-  else if(d.a==="4")AudioEngine.toggle();
-  else if(d.a==="5"){S.cinema^=1;sy();}
+  else if(d.a==="4"){S.cMusic=0;AudioEngine.toggle();}
+  else if(d.a==="5")toggleCinema();
   else if(d.a==="6")replayIntro();
 };
 $("to").onclick=$("th").onclick=opE;
 $("m").onclick=e=>{if(e.target===$("m"))cl();};
 
+// ?cinema=1 首映开场遮罩（轻触解锁音频直接进入完整微电影）
+const closePrem=enterCinema=>{
+  const pr=$("prem");if(!pr||!pr.classList.contains("o"))return;
+  S.premHold=0;
+  pr.style.opacity="0";
+  setTimeout(()=>{cleanupSparkles(pr);pr.classList.remove("o");pr.style.opacity="";},650);
+  if(enterCinema){if(!S.cinema)toggleCinema();}
+  else AudioEngine.unlock(true);
+};
+if(isCinemaLink){
+  const pr=$("prem");
+  $("premTo").textContent="To  "+S.to;
+  pr.classList.add("o");
+  sparkleTitle(pr.querySelector("em"),12);
+  pr.setAttribute("role","dialog");pr.setAttribute("aria-label","圣诞微电影首映");
+  setTimeout(()=>{const g=$("premGo");if(g)g.focus();},60);
+  pr.onclick=()=>closePrem(true);
+}
+
+addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  if($("prem").classList.contains("o"))closePrem(false);
+  else if($("m").classList.contains("o"))cl();
+  else if(S.cinema)toggleCinema();
+});
+
+const pts=new Map();let pinch0=1,zm0=1;
+const pdist=()=>{const a=[...pts.values()];return Mx(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y));};
 V.onpointerdown=e=>{
   bumpHud();
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   const n=performance.now();
-  if(n-S.lt<280)setMode((S.md+1)%4);
-  S.lt=n;S.dr=1;S.mv=0;S.lx=e.clientX;S.ly=e.clientY;
+  if(pts.size>=2){
+    S.pinch=1;S.dr=0;clearTimeout(S.fwTimer);
+    pinch0=pdist();zm0=S.targetZm;
+    return;
+  }
+  if(n-S.lt<280){
+    clearTimeout(S.fwTimer);
+    setMode((S.md+1)%4);
+    S.lt=0;S.dr=0;S.mv=0;S.lastInteract=(n-t0)/1000;
+    return;
+  }
+  S.lt=n;
+  S.dr=1;S.mv=0;S.lx=e.clientX;S.ly=e.clientY;S.lastInteract=(n-t0)/1000;
 };
 addEventListener("pointermove",e=>{
   bumpHud();
+  if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size>=2){
+    S.targetZm=Mx(.68,Mn(1.85,zm0*pdist()/pinch0));
+    S.lastInteract=(performance.now()-t0)/1000;
+    return;
+  }
   if(!S.dr)return;
   const dx=e.clientX-S.lx,dy=e.clientY-S.ly;
   S.mv+=Math.hypot(dx,dy);S.lx=e.clientX;S.ly=e.clientY;
-  S.ry+=dx*.0075;S.rx=Mx(-.06,Mn(.48,S.rx+dy*.005));S.vy=dx*.075;
+  S.ry+=dx*.0075;S.rx=Mx(-.06,Mn(.48,S.rx+dy*.005));S.vy=dx*.075;S.lastInteract=(performance.now()-t0)/1000;
 });
-addEventListener("pointerup",e=>{
-  if(S.dr&&S.mv<7&&e.target===V&&e.clientY<innerHeight*.7){
+const pend=e=>{
+  const wasDrag=S.dr&&S.mv<7&&!S.pinch&&e.type==="pointerup"&&e.target===V&&e.clientY<innerHeight*.7;
+  pts.delete(e.pointerId);
+  if(wasDrag){
     const nx=(e.clientX/innerWidth)*2-1,ny=-(e.clientY/innerHeight)*2+1;
     const v=new THREE.Vector3(nx,ny,.5).unproject(camera).sub(camera.position).normalize();
     const wp=camera.position.clone().addScaledVector(v,5.4);
-    spawnFirework(wp.x,Mx(.3,wp.y),wp.z);
+    clearTimeout(S.fwTimer);
+    S.fwTimer=setTimeout(()=>spawnFirework(wp.x,Mx(.3,wp.y),wp.z),270);
   }
-  S.dr=0;
-});
-V.addEventListener("wheel",e=>{e.preventDefault();bumpHud();S.targetZm=Mx(.68,Mn(1.55,S.targetZm-e.deltaY*.00085));},{passive:false});
+  if(pts.size<2)S.pinch=0;
+  if(pts.size===0)S.dr=0;
+  else if(S.pinch===0&&pts.size===1){S.dr=0;}
+};
+addEventListener("pointerup",pend);
+addEventListener("pointercancel",pend);
+V.addEventListener("wheel",e=>{e.preventDefault();bumpHud();S.targetZm=Mx(.68,Mn(1.85,S.targetZm-e.deltaY*.00085));S.lastInteract=(performance.now()-t0)/1000;},{passive:false});
 
+V.addEventListener("webglcontextlost",e=>{e.preventDefault();S.lost=1;});
+V.addEventListener("webglcontextrestored",()=>{S.lost=0;resize();});
+
+let premRendered=false;
 const resize=()=>{
-  D=Mn(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  D=Mn(devicePixelRatio||1,S.cap);W=innerWidth;H=innerHeight;
   renderer.setPixelRatio(D);renderer.setSize(W,H,false);
   camera.aspect=W/H;camera.updateProjectionMatrix();
   const rw=Mx(2,Math.floor(W*D)),rh=Mx(2,Math.floor(H*D));
@@ -1236,7 +2568,9 @@ const resize=()=>{
   const bw=Mx(2,Math.floor(rw*.5)),bh=Mx(2,Math.floor(rh*.5));
   rtBloomA.setSize(bw,bh);rtBloomB.setSize(bw,bh);
   blurMat.uniforms.uRes.value.set(bw,bh);
-  [dMat,leadMat,lMat,bgStarsMat,snowMat,lanMat,fwMat].forEach(m=>{if(m.uniforms.uDpr)m.uniforms.uDpr.value=D;});
+  compMat.uniforms.uAspect.value=W/H;
+  premRendered=false;
+  [dMat,leadMat,lMat,bgStarsMat,snowMat,bkMat,lanMat,fwMat,mtMat,slMat,sleighMat,stDMat].forEach(m=>{if(m.uniforms.uDpr)m.uniforms.uDpr.value=D;});
 };
 addEventListener("resize",resize);resize();
 
@@ -1245,23 +2579,34 @@ if(Q.get("card")==="1"){S.assemble=1;S.starBurstDone=true;opC();}
 if(Q.get("custom")==="1"){S.assemble=1;S.starBurstDone=true;opE();}
 setTimeout(()=>$("p").style.opacity=0,6500);
 
-// ============ 13. 主渲染循环（4.5 秒星尘旋绕成真实松针树 + 一闪一闪呼吸） ============
-const tmpStar=new THREE.Vector3();
+// ============ 13. 主渲染循环（三幕式导演分镜 + 结尾爱心彩蛋 + 斯坦尼康呼吸） ============
+const tmpStar=new THREE.Vector3(),camFwd=new THREE.Vector3(),mVel=new THREE.Vector3(),mSide=new THREE.Vector3(),mNorm=new THREE.Vector3(),mUpFallback=new THREE.Vector3(0,1,0),mMat4=new THREE.Matrix4();
 let lastT=performance.now();const t0=lastT;
 const loop=now=>{
   requestAnimationFrame(loop);
-  const dt=Mn(.05,(now-lastT)/1000),tm=(now-t0)/1000;lastT=now;
+  if(S.lost){lastT=now;return;}
+  if(S.premHold&&premRendered){lastT=now;return;}
+  const dt=S.premHold?0:Mn(.05,(now-lastT)/1000),tm=(now-t0)/1000;lastT=now;
+  if(S.premHold)premRendered=true;
   const f=1-Ex(-dt*4.2),pt=W<H*.8;
 
-  // 4.5 秒星尘从底向上旋绕成树
+  if(tm>4&&!document.hidden){
+    S.fpsAcc+=dt;S.fpsN++;
+    if(S.fpsN>=90){
+      if(S.fpsAcc/S.fpsN>1/45&&S.cap>1){
+        S.cap=S.cap>1.25?1.25:1;S.blurPasses=1;resize();
+      }
+      S.fpsAcc=0;S.fpsN=0;
+    }
+  }
+
   S.assemble=Mn(1,S.assemble+dt/4.5);
   const asmEase=S.assemble;
   const camEase=1-Pw(1-Mn(1,S.assemble*1.12),3);
 
-  // 领航流光抵达树顶时，迸发一圈轻柔星尘点亮五角金星
   if(!S.starBurstDone&&S.assemble>=.92&&S.md===0){
     S.starBurstDone=true;
-    spawnFirework(0,1.44,0,true);
+    spawnFirework(0,1.45,0,true);
     AudioEngine.sfxChime(false);
   }
 
@@ -1272,7 +2617,8 @@ const loop=now=>{
   for(let k=1;k<4;k++)S.mc[k]+=((S.md===k?1:0)-S.mc[k])*f;
   S.ld+=(S.ldT-S.ld)*f;
   S.lnC+=(S.ln-S.lnC)*f;
-  S.zm+=(S.targetZm-S.zm)*(1-Ex(-dt*6));
+  S.zm+=(S.targetZm-S.zm)*(1-Ex(-dt*4.5));
+  S.lookY+=(S.targetLookY-S.lookY)*(1-Ex(-dt*3.2));
   S.shake*=Ex(-dt*7.5);
   S.flash*=Ex(-dt*4.5);
 
@@ -1281,17 +2627,63 @@ const loop=now=>{
     S.vy*=.92;
   }
 
+  // 三幕式导演分镜剪辑 + 结尾爱心彩蛋转场（单次 30 秒播完后自动弹出贺卡；用户手动交互后暂停接管 5 秒）
+  S.cinemaMix+=((S.cinema?1:0)-S.cinemaMix)*(1-Ex(-dt*2.4));
+  if(S.cinema){
+    S.cinemaTime+=dt;
+    if(S.cinemaTime>=30)finishCinema();
+  }
+  const autoCam=S.cinema&&!S.dr&&!S.pinch&&(tm-S.lastInteract>5.0);
+  if(S.cinema&&S.cinemaAct===3&&S.md===1&&(S.dr||S.pinch)){S.md=0;sy();}
+  if(autoCam){
+    const ct=S.cinemaTime;
+    // 分镜：0-7.5s 低机位仰拍聚树 | 7.5-13.2s 树顶钻石金星特写 | 13.2-21.5s 高位全景烟花花灯 | 21.5-28.5s 跳动爱心彩蛋 | 28.5-30s 回归雪树并弹出贺卡
+    const act=ct<7.5?0:ct<13.2?1:ct<21.5?2:ct<28.5?3:4;
+    if(act!==S.cinemaAct){
+      const prev=S.cinemaAct;
+      S.cinemaAct=act;
+      if(prev>=0&&(act===1||act===2))flashCutVeil();
+      if(act===2){S.ln=1;sy();S.cTimers.push(setTimeout(()=>{if(S.cinema&&S.cinemaAct===2)salvo();},900));}
+      if(act===3){S.md=1;AudioEngine.sfxChime(false);sy();}
+      else if(act===4||act===0){if(act===0)S.ln=S.lnSave;if(S.md===1){S.md=0;}sy();}
+    }
+    let tp=.11,tz=1.0,tly=.04;
+    if(act===0){
+      const u=ct/7.5;tp=.04+u*.06;tz=.96+u*.12;tly=.06;
+    }else if(act===1){
+      const u=(ct-7.5)/5.7;tp=.05+Sn(u*3.14)*.05;tz=1.68+Sn(u*3.14)*.12;tly=1.06;
+    }else if(act===2){
+      const u=(ct-13.2)/8.3;tp=.28-u*.10;tz=.88+u*.12;tly=.05;
+    }else if(act===3){
+      tp=.12;tz=1.04;tly=.14;
+    }else{
+      tp=.10;tz=1.0;tly=.04;
+    }
+    const spd=(act===1?2.2:1.4)*(RM?.4:1);
+    S.rx+=(tp-S.rx)*(1-Ex(-dt*spd));
+    S.targetZm+=(tz-S.targetZm)*(1-Ex(-dt*spd));
+    S.targetLookY+=(tly-S.targetLookY)*(1-Ex(-dt*spd));
+  }else if(!S.cinema){
+    S.targetLookY=.04;
+    if(S.dr||S.pinch)S.rxT=null;
+    if(S.rxT!=null){S.rx+=(S.rxT-S.rx)*(1-Ex(-dt*2.2));if(Ab(S.rxT-S.rx)<.002)S.rxT=null;}
+  }
+
   const baseDist=(pt?5.3:4.25)/S.zm;
   const camDist=baseDist+(1-camEase)*1.7;
   const camYaw=S.ry-(1-camEase)*.55;
   const camPitch=S.rx+(1-camEase)*.12;
+  // 斯坦尼康电影手持微呼吸（仅影院模式且未开启减少动态效果）
+  const sc=S.cinemaMix*(RM?0:1);
+  const hx=(Sn(tm*.63)*.022+Sn(tm*1.27)*.010)*sc;
+  const hy=(Cs(tm*.51)*.018+Sn(tm*1.09)*.008)*sc;
   const shx=(rn()-.5)*S.shake,shy=(rn()-.5)*S.shake;
   camera.position.set(
-    Sn(camYaw)*Cs(camPitch)*camDist+shx,
-    .08+Sn(camPitch)*camDist+shy,
+    Sn(camYaw)*Cs(camPitch)*camDist+shx+hx,
+    .08+Sn(camPitch)*camDist+shy+hy,
     Cs(camYaw)*Cs(camPitch)*camDist
   );
-  camera.lookAt(0,.04,0);
+  camera.lookAt(hx*.35,S.lookY+hy*.35,0);
   camera.updateMatrixWorld();
 
   const sm=v=>v*v*(3-2*v),sH=sm(S.mc[1]),sG=sm(S.mc[2]),sB=sm(S.mc[3]),aM=Mx(sH,sG,sB);
@@ -1311,11 +2703,11 @@ const loop=now=>{
   snowGroundMat.uniforms.uFlash.value=S.flash;snowGroundMat.uniforms.uAssemble.value=asmEase;
   bgStarsMat.uniforms.uTime.value=tm;
   snowMat.uniforms.uTime.value=tm;
+  bkMat.uniforms.uTime.value=tm;bkMat.uniforms.uCinema.value=S.cinemaMix;
   lanMat.uniforms.uTime.value=tm;lanMat.uniforms.uVis.value=S.lnC;
   flashLight.intensity=S.flash*3.8;
   warmTreeLight.intensity=(.6+1.2*asmEase)+S.audioEnergy*.36;
 
-  // 树干、小巧装饰球、树顶金星随螺旋高度依次浮现
   const morphFade=Mx(0,1-aM*2.5);
   trunk.visible=morphFade>.05&&asmEase>.04;
   trunk.scale.setScalar(smoothstepVal(.04,.22,asmEase)*morphFade);
@@ -1325,9 +2717,17 @@ const loop=now=>{
     for(let i=0;i<orbs.length;i++){
       const o=orbs[i],uh=o.userData.h;
       const p=smoothstepVal(uh*.78+.06,uh*.78+.20,asmEase);
-      // 轻微弹性浮现
       const pop=p<.999?(p+Sn(p*Math.PI)*.14):1;
       o.scale.setScalar(Mx(.0001,o.userData.baseScale*pop*morphFade));
+    }
+  }
+  giftGroup.visible=morphFade>.01&&asmEase>.08;
+  if(giftGroup.visible){
+    for(let i=0;i<giftBoxes.length;i++){
+      const g=giftBoxes[i],t0g=.10+i*.048;
+      const p=smoothstepVal(t0g,t0g+.16,asmEase);
+      const pop=p<.999?(p+Sn(p*Math.PI)*.12):1;
+      g.scale.setScalar(Mx(.0001,pop*morphFade));
     }
   }
 
@@ -1335,13 +2735,134 @@ const loop=now=>{
   starGroup.visible=starGrow>.01;
   const starTwinkle=1+S.audioEnergy*.10+.045*Sn(tm*2.6);
   starGroup.scale.setScalar(starGrow*starTwinkle);
-  starGroup.rotation.y=tm*.75+(1-starGrow)*3.5;
+  starGroup.rotation.y=tm*.55+(1-starGrow)*3.5;
+  starGlowMat.uniforms.uTime.value=tm;starGlowMat.uniforms.uAudio.value=S.audioEnergy;
+  stDMat.uniforms.uTime.value=tm;
+  starOrbitRing.rotation.y=-tm*.65;starOrbitRing.rotation.z=tm*.32;
 
-  tmpStar.set(0,1.44,0).project(camera);
+  tmpStar.set(0,1.46,0).project(camera);
   compMat.uniforms.uStarScreen.value.set(tmpStar.x*.5+.5,tmpStar.y*.5+.5);
   compMat.uniforms.uStarVis.value=starGrow*(tmpStar.z<1?(.76+S.audioEnergy*.24):0);
 
-  // 更新 3D 烟花
+  // 背景自动循环：柔美零星流星 + 周期性许愿流星雨齐射 + 定时循环掠空的星尘圣诞雪橇
+  if(!document.hidden&&!S.premHold){
+    nextMeteorIn-=dt;
+    if(nextMeteorIn<=0){
+      spawnMeteor(false);
+      if(rn()<.45)spawnMeteor(false);
+      nextMeteorIn=.42+rn()*.58;
+    }
+    nextShowerIn-=dt;
+    if(nextShowerIn<=0){
+      meteorShower();
+      nextShowerIn=22+rn()*12;
+    }
+    if(!SL.active){
+      SL.nextIn-=dt;
+      if(SL.nextIn<=0){launchSleigh();SL.nextIn=2.0+rn()*1.0;}
+    }
+  }
+  // 更新 3D 连续光刃许愿流星雨 + 碎星余烬
+  const mWarm=THEMES[S.th].garland;
+  camera.getWorldDirection(camFwd);
+  for(let i=METEORS.length-1;i>=0;i--){
+    const m=METEORS[i];m.age+=dt;
+    if(m.age>m.life){METEORS.splice(i,1);continue;}
+    m.emit+=dt*22;
+    while(m.emit>=1){
+      m.emit-=1;
+      const hx=m.x+m.vx*m.age,hy=m.y+m.vy*m.age,hz=m.z+m.vz*m.age;
+      MT_SPARKS.push({x:hx+(rn()-.5)*.08,y:hy+(rn()-.5)*.08,z:hz,vx:m.vx*.08+(rn()-.5)*.3,vy:-.25-rn()*.35,age:0,life:.55+rn()*.45,warm:m.warm});
+    }
+  }
+  for(let i=0;i<MAX_METEORS;i++){
+    const mesh=meteorMeshes[i];
+    if(i>=METEORS.length){mesh.visible=false;continue;}
+    const m=METEORS[i];
+    const p=m.age/m.life,fade=smoothstepVal(0,.035,p)*(1-smoothstepVal(.60,1,p));
+    const hx=m.x+m.vx*m.age,hy=m.y+m.vy*m.age,hz=m.z+m.vz*m.age;
+    mVel.set(m.vx,m.vy,m.vz).normalize();
+    mSide.crossVectors(mVel,camFwd);
+    if(mSide.lengthSq()<1e-6)mSide.crossVectors(mVel,mUpFallback);
+    mSide.normalize();
+    mNorm.crossVectors(mVel,mSide).normalize();
+    const curLen=m.len*(.45+.55*smoothstepVal(0,.25,p));
+    mesh.position.set(hx-mVel.x*curLen*.5,hy-mVel.y*curLen*.5,hz-mVel.z*curLen*.5);
+    mMat4.makeBasis(mVel,mSide,mNorm);
+    mesh.quaternion.setFromRotationMatrix(mMat4);
+    mesh.scale.set(curLen,m.w,1);
+    mesh.material.uniforms.uFade.value=fade;
+    if(m.warm)mesh.material.uniforms.uColor.value.setRGB(...mWarm);
+    else mesh.material.uniforms.uColor.value.setRGB(.72,.92,1.);
+    mesh.visible=true;
+  }
+  let msPtr=0;
+  for(let i=MT_SPARKS.length-1;i>=0;i--){
+    const sp=MT_SPARKS[i];sp.age+=dt;
+    if(sp.age>sp.life){MT_SPARKS.splice(i,1);continue;}
+    if(msPtr>=MAX_MT_SPARKS)continue;
+    sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;
+    const lf=1-sp.age/sp.life,p3=msPtr*3;
+    const col=sp.warm?mWarm:[.82,.95,1.];
+    mtSpPos[p3]=sp.x;mtSpPos[p3+1]=sp.y;mtSpPos[p3+2]=sp.z;
+    mtSpCol[p3]=col[0]*lf;mtSpCol[p3+1]=col[1]*lf;mtSpCol[p3+2]=col[2]*lf;
+    mtSpSz[msPtr]=1.3*lf;msPtr++;
+  }
+  mtSpGeo.setDrawRange(0,msPtr);
+  mtSpGeo.attributes.position.needsUpdate=true;
+  mtSpGeo.attributes.aCol.needsUpdate=true;
+  mtSpGeo.attributes.aSize.needsUpdate=true;
+
+  // 更新 4 帧奔跃圣诞雪橇远空轨迹 + 丝滑双流金色星尘尾迹
+  if(SL.active){
+    SL.t+=dt;
+    const u=SL.t/SL.dur;
+    if(u>=1){SL.active=false;sleighMesh.visible=false;sleighMat.uniforms.uOpacity.value=0;}
+    else{
+      // 4 帧星尘平滑插值奔跃（共享稳定粒子属性，消除切帧噪点闪烁）
+      const fPos=SL.t*6.5,fi=Math.floor(fPos)%4,fn=(fi+1)%4,ft=fPos-Math.floor(fPos),st=ft*ft*(3-2*ft);
+      const aPos=sleighFrames[fi].pos,bPos=sleighFrames[fn].pos,dst=sleighGeo.attributes.position.array;
+      for(let k=0;k<dst.length;k++)dst[k]=aPos[k]+(bPos[k]-aPos[k])*st;
+      sleighGeo.attributes.position.needsUpdate=true;
+      const x=(-6.0+u*13.8)*SL.dir;
+      const y=1.95+Sn(u*Math.PI)*1.35+Sn(SL.t*3.2)*.06;
+      const z=-7.4+Sn(u*Math.PI)*1.8;
+      sleighMesh.position.set(x,y,z);
+      sleighMesh.lookAt(camera.position.x*.18,y-.2,camera.position.z);
+      sleighMesh.scale.x=SL.dir;
+      sleighMesh.rotation.z+=Cs(u*Math.PI)*.12*SL.dir;
+      sleighMat.uniforms.uTime.value=tm;
+      sleighMat.uniforms.uOpacity.value=smoothstepVal(0,.035,u)*(1-smoothstepVal(.86,1,u))*.96;
+      SL.emitAcc+=dt*38;
+      while(SL.emitAcc>=1){
+        SL.emitAcc-=1;
+        const isGlint=rn()<.28;
+        SL_PARTS.push({
+          x:x-SL.dir*(1.65+rn()*.85),y:y-.32+(rn()-.5)*.30,z:z+(rn()-.5)*.25,
+          vx:-SL.dir*(.28+rn()*.35),vy:-.10-rn()*.24,vz:(rn()-.5)*.16,
+          age:0,life:isGlint?(1.8+rn()*1.1):(1.1+rn()*.7),sz:isGlint?(1.8+rn()*1.6):(1.0+rn()*1.1),ph:rn()*P
+        });
+      }
+    }
+  }
+  let sPtr=0;
+  for(let i=SL_PARTS.length-1;i>=0;i--){
+    const sp=SL_PARTS[i];sp.age+=dt;
+    if(sp.age>sp.life){SL_PARTS.splice(i,1);continue;}
+    if(sPtr>=N_SL_DUST)continue;
+    sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;sp.z+=sp.vz*dt;
+    const lf=1-sp.age/sp.life,tw=.45+.55*Pw(.5+.5*Sn(tm*8+sp.ph),3);
+    const p3=sPtr*3;
+    slPos[p3]=sp.x;slPos[p3+1]=sp.y;slPos[p3+2]=sp.z;
+    slCol[p3]=mWarm[0]*lf*tw*.58;slCol[p3+1]=mWarm[1]*lf*tw*.58;slCol[p3+2]=mWarm[2]*lf*tw*.58;
+    slSize[sPtr]=sp.sz*lf;
+    sPtr++;
+  }
+  slGeo.setDrawRange(0,sPtr);
+  slGeo.attributes.position.needsUpdate=true;
+  slGeo.attributes.aCol.needsUpdate=true;
+  slGeo.attributes.aSize.needsUpdate=true;
+
   let ptr=0;
   for(let i=FW.length-1;i>=0;i--){
     const fw=FW[i];fw.age+=dt;
@@ -1365,7 +2886,6 @@ const loop=now=>{
   fwGeo.attributes.aCol.needsUpdate=true;
   fwGeo.attributes.aSize.needsUpdate=true;
 
-  // 4 通道后期管线
   renderer.setRenderTarget(rtScene);
   renderer.clear();
   renderer.render(scene,camera);
@@ -1374,7 +2894,7 @@ const loop=now=>{
   renderer.setRenderTarget(rtBloomA);
   renderer.render(postSceneBright,postCam);
 
-  for(let pass=0;pass<2;pass++){
+  for(let pass=0;pass<S.blurPasses;pass++){
     blurMat.uniforms.tDiffuse.value=rtBloomA.texture;
     blurMat.uniforms.uDir.value.set(1.5+pass*1.1,0);
     renderer.setRenderTarget(rtBloomB);
@@ -1391,11 +2911,27 @@ const loop=now=>{
   compMat.uniforms.uTime.value=tm;
   compMat.uniforms.uBloomStrength.value=.46+S.audioEnergy*.12;
   compMat.uniforms.uFlash.value=S.flash;
+  compMat.uniforms.uCinema.value=S.cinemaMix;
   renderer.setRenderTarget(null);
   renderer.render(postSceneComp,postCam);
 };
 function smoothstepVal(e0,e1,x){const t=Mn(1,Mx(0,(x-e0)/(e1-e0)));return t*t*(3-2*t);}
 requestAnimationFrame(loop);
+};
+</script>
+<script>
+// three.js 主 CDN 失败时自动切换备用 CDN，全部失败则给出提示而不是白屏
+(function(){
+  var urls=["https://cdnjs.cloudflare.com/ajax/libs/three.js/r137/three.min.js","https://cdn.jsdelivr.net/npm/three@0.137.0/build/three.min.js"];
+  function fail(msg){var e=document.getElementById("err");e.textContent=msg||"three.js 加载失败，请检查网络后刷新重试。";e.style.display="flex";}
+  function ld(i){
+    if(i>=urls.length)return fail("three.js 加载失败，请检查网络后刷新重试。");
+    var s=document.createElement("script");s.src=urls[i];
+    s.onload=function(){try{window.__boot();}catch(err){console.error(err);fail("场景初始化失败，请刷新重试或查看控制台报错。");}};
+    s.onerror=function(){ld(i+1);};
+    document.head.appendChild(s);
+  }
+  ld(0);
 })();
 </script>
 </body>
