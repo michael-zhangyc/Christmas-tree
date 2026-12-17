@@ -12,6 +12,7 @@
 <title>Merry Christmas · 写实松针飘雪圣诞树</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <meta name="description" content="送你一棵会下雪的圣诞树 🎄">
+<meta property="og:type" content="website">
 <meta property="og:title" content="Merry Christmas · 写实松针飘雪圣诞树">
 <meta property="og:description" content="送你一棵会下雪的圣诞树 🎄">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -276,7 +277,8 @@ const DEF_TO="想见的人",DEF_FR="一直想见你的人",DEF_MSG="愿这棵由
 const encodeShare=(th,to,fr,msg,forCinema)=>{
   const bytes=[];
   const pushStr=s=>{
-    const str=String(s).slice(0,127);
+    let str=String(s).slice(0,127);
+    if(str.length===127){const last=str.charCodeAt(126);if(last>=0xD800&&last<=0xDBFF)str=str.slice(0,126);}
     let ascii=true;
     for(let i=0;i<str.length;i++)if(str.charCodeAt(i)>127){ascii=false;break;}
     if(ascii){
@@ -340,6 +342,7 @@ const m0={tree:0,heart:1,galaxy:2,gift:3}[Q.get("mode")]||0;
 const ln0=Q.get("lanterns")==="1"?1:0;
 // ===== 设备画质档位：iPhone / iPad / 触屏设备走轻量档，桌面保持原样 =====
 const UA=navigator.userAgent||"";
+const IS_WX=/MicroMessenger/i.test(UA);
 const IS_IOS=/iP(hone|ad|od)/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const LITE=IS_IOS||/Android|Mobile/i.test(UA)||!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<900);
 const QL={
@@ -370,10 +373,21 @@ const S={
   gt2:0,fwTimer:0,pinch:0,lost:0,cMusic:0,cap:QL.cap,blurPasses:QL.blur,fpsAcc:0,fpsN:0,slowStreak:0,toastTimer:0,
   cosmic:0,cosmicT:0,explode:0,explodeActive:0,explodeShock:0,starCharge:0,starLift:0,boot:0,bootT:0
 };
+const getBaseURL=()=>(location.origin&&location.origin!=="null"?location.origin+location.pathname:location.href.split("#")[0].split("?")[0]);
+const syncMeta=()=>{
+  const title=S.to&&S.to!==DEF_TO?`Merry Christmas · 致 ${S.to}`:"Merry Christmas · 写实松针飘雪圣诞树";
+  const desc=(S.msg||"送你一棵会下雪的圣诞树 🎄").replace(/\s+/g," ").slice(0,72);
+  document.title=title;
+  const setM=(sel,val)=>{const el=document.querySelector(sel);if(el)el.setAttribute("content",val);};
+  setM('meta[name="description"]',desc);
+  setM('meta[property="og:title"]',title);
+  setM('meta[property="og:description"]',desc);
+};
 if(Q.has("g")||hasLegacyParams){
-  try{sessionStorage.setItem("mc_g",encodeShare(S.th,S.to,S.fr,S.msg,isCinemaLink));}catch(e){}
+  const initTok=encodeShare(S.th,S.to,S.fr,S.msg,isCinemaLink);
+  try{sessionStorage.setItem("mc_g",initTok);}catch(e){}
   if(location.protocol!=="file:"){
-    try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}
+    try{history.replaceState(null,"",location.pathname+"?g="+initTok+location.hash);}catch(e){}
   }
 }
 
@@ -394,6 +408,7 @@ const sy=()=>{
     const d=e.dataset;
     e.classList.toggle("o",d.t?+d.t===S.th:d.m?+d.m===S.md:d.a==="4"?!!S.mu:d.a==="5"?!!S.cinema:false);
   }
+  syncMeta();
 };
 sy();
 if(LITE)$("p").textContent="轻触夜空放烟花 · 单指拖动环绕 · 双指缩放 · 双击切换形态";
@@ -405,34 +420,62 @@ const showToast=(msg,dur)=>{
   S.toastTimer=setTimeout(()=>el.classList.remove("on"),dur||2800);
 };
 
-// 一键生成紧凑加密「专属影院首映链接」，不在地址栏暴露定制明文
+// 一键生成紧凑加密「专属影院首映链接」，保留 ?g= 以便微信右上角转发携带定制内容
 const buildShareURL=forCinema=>{
   const tok=encodeShare(S.th,S.to,S.fr,S.msg,!!forCinema);
-  const base=(location.origin&&location.origin!=="null"?location.origin+location.pathname:location.href.split("?")[0]);
-  return base+"?g="+tok;
+  return getBaseURL()+"?g="+tok;
 };
-const syncURL=()=>{
-  try{sessionStorage.setItem("mc_g",encodeShare(S.th,S.to,S.fr,S.msg,false));}catch(e){}
+const syncURL=forCinema=>{
+  const tok=encodeShare(S.th,S.to,S.fr,S.msg,!!forCinema);
+  try{sessionStorage.setItem("mc_g",tok);}catch(e){}
+  if(location.protocol!=="file:"){
+    try{history.replaceState(null,"",location.pathname+"?g="+tok+location.hash);}catch(e){}
+  }
+  syncMeta();
+};
+const copyTextSafe=(txt,onOk,onFail)=>{
+  const fallback=()=>{
+    try{
+      const ta=document.createElement("textarea");
+      ta.value=txt;ta.setAttribute("readonly","");
+      ta.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;font-size:16px";
+      document.body.appendChild(ta);ta.focus();ta.select();
+      try{ta.setSelectionRange(0,txt.length);}catch(_){}
+      const ok=document.execCommand("copy");
+      document.body.removeChild(ta);
+      if(ok)onOk();else onFail();
+    }catch(e){onFail();}
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(onOk).catch(fallback);
+  }else fallback();
+};
+const openShareSheet=(url,autoCopied)=>{
+  const greet=`送你一份专属圣诞微电影 🎄\nTo ${S.to}：${(S.msg||"").replace(/\s+/g," ").slice(0,56)}\n${url}`;
+  const wxHint=IS_WX?"<div style='font-size:11.5px;color:var(--a,#f5d08a);margin-top:8px;line-height:1.6'>已同步至当前网址：可直接点微信右上角「···」转发给好友，或复制下方链接粘贴发送</div>":"<div style='font-size:11.5px;color:rgba(255,255,255,.62);margin-top:8px;line-height:1.6'>可粘贴到微信聊天发送，或复制「祝福语 + 链接」一起发送</div>";
+  cleanupSparkles($("mb"));
+  $("mb").innerHTML=`<h3>分享专属首映链接</h3><div style="font-size:12px;color:${autoCopied?"#8ef5b5":"var(--a,#f5d08a)"};margin-bottom:8px">${autoCopied?"✓ 链接已自动复制到剪贴板":"请点击下方按钮复制，或长按输入框全选复制"}</div><input id="shUrl" readonly value="${ec(url)}" style="font-size:12.5px;text-align:left;user-select:all;-webkit-user-select:all">${wxHint}<div class="r"><button class="b o" id="shCp1">复制链接</button><button class="b" id="shCp2">复制祝福语+链接</button>${IS_IOS&&!IS_WX&&navigator.share?'<button class="b" id="shSys">系统分享</button>':""}<button class="b" id="shCl">完成</button></div>`;
+  $("m").classList.add("o");
+  const inp=$("shUrl");
+  if(inp)inp.onclick=()=>{inp.focus();inp.select();try{inp.setSelectionRange(0,inp.value.length);}catch(_){}};
+  $("shCp1").onclick=()=>copyTextSafe(url,()=>showToast("✓ 已复制专属链接"),()=>{if(inp){inp.focus();inp.select();}showToast("请长按输入框复制链接",3200);});
+  $("shCp2").onclick=()=>copyTextSafe(greet,()=>showToast("✓ 已复制祝福语和链接，去微信粘贴即可"),()=>{if(inp){inp.focus();inp.select();}showToast("请长按输入框复制链接",3200);});
+  const sysBtn=$("shSys");
+  if(sysBtn)sysBtn.onclick=()=>{navigator.share({title:document.title,text:`To ${S.to} · 送你一份圣诞微电影 🎄`,url}).catch(()=>copyTextSafe(url,()=>showToast("✓ 已改为复制链接"),()=>{}));};
+  $("shCl").onclick=cl;
 };
 const copyPremiereLink=()=>{
   if(location.protocol==="file:"){
     showToast("本地 file:// 链接无法发给好友，请部署到线上静态网址后再复制分享",4200);
     return;
   }
+  syncURL(true);
   const url=buildShareURL(true);
-  if(IS_IOS&&navigator.share){navigator.share({title:"Merry Christmas",text:"送你一份圣诞微电影 🎄",url}).catch(()=>{});return;}
-  const done=()=>showToast("✓ 已复制专属短链接，发给好友即可观看");
-  const fallback=()=>{
-    try{
-      const ta=document.createElement("textarea");
-      ta.value=url;ta.style.cssText="position:fixed;opacity:0;top:-99px;font-size:16px";
-      document.body.appendChild(ta);ta.select();try{ta.setSelectionRange(0,99999);}catch(_){}const ok=document.execCommand("copy");
-      document.body.removeChild(ta);if(ok)done();else showToast("当前环境暂不支持自动复制，请稍后重试",3600);
-    }catch(e){showToast("当前环境暂不支持自动复制，请稍后重试",3600);}
-  };
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(url).then(done).catch(fallback);
-  }else fallback();
+  copyTextSafe(
+    url,
+    ()=>{showToast("✓ 已复制专属链接，发给好友即可观看");openShareSheet(url,true);},
+    ()=>{openShareSheet(url,false);}
+  );
 };
 
 const ec=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
