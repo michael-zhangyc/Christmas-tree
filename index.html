@@ -347,11 +347,11 @@ const IS_IOS=/iP(hone|ad|od)/.test(UA)||(navigator.platform==="MacIntel"&&naviga
 const LITE=IS_IOS||/Android|Mobile/i.test(UA)||!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<900);
 const QL={
   lite:LITE,
-  cap:LITE?Math.min(2,devicePixelRatio||1):Math.min(2.5,devicePixelRatio||1),   // 渲染分辨率上限（相对 CSS 像素）
+  cap:LITE?Math.min(1.75,devicePixelRatio||1):Math.min(2.5,devicePixelRatio||1),   // 渲染分辨率上限（相对 CSS 像素）
   blur:2,                                          // 泛光模糊轮数
-  msaa:4,                                          // MSAA 采样数上限
+  msaa:LITE?2:4,                                   // MSAA 采样数上限
   sky:4096,                              // 银河天空烘焙分辨率
-  steps:LITE?64:76,stepMul:LITE?"1.12":"1.0",      // 终幕星系光线步进
+  steps:LITE?36:56,stepMul:LITE?"1.58":"1.22",      // 终幕星系光线步进
   n:(v,f)=>LITE?Math.round(v*Math.min(1,f+.3)):v  // 粒子数量缩放
 };
 if(IS_IOS)document.body.classList.add("ios");
@@ -583,7 +583,7 @@ const AudioEngine=(()=>{
     if(ac)return;
     ac=new(window.AudioContext||window.webkitAudioContext)();
     const comp=ac.createDynamicsCompressor();
-    comp.threshold.value=-16;comp.ratio.value=4;
+    comp.threshold.value=-7;comp.ratio.value=3;comp.knee.value=10;
     mg=ac.createGain();mg.gain.value=.0001;
     sfxBus=ac.createGain();sfxBus.gain.value=.75;
     dry=ac.createGain();dry.gain.value=.76;
@@ -761,7 +761,7 @@ const AudioEngine=(()=>{
         src.connect(mg);
         mg.gain.cancelScheduledValues(t);
         mg.gain.setValueAtTime(.0001,t);
-        mg.gain.linearRampToValueAtTime(.88,t+.25);
+        mg.gain.linearRampToValueAtTime(1.45,t+.25);
         src.onended=()=>{
           if(normalSrc!==src)return;
           normalSrc=null;
@@ -801,7 +801,7 @@ const AudioEngine=(()=>{
         const t=ac.currentTime;
         cinemaGain.gain.cancelScheduledValues(t);
         cinemaGain.gain.setValueAtTime(.0001,t);
-        cinemaGain.gain.linearRampToValueAtTime(1.4,t+.28);
+        cinemaGain.gain.linearRampToValueAtTime(2.35,t+.28);
         src.onended=()=>{
           if(cinemaSrc!==src)return;
           cinemaSrc=null;
@@ -2775,7 +2775,8 @@ const bgStarsMat=new THREE.ShaderMaterial({
   vertexShader:`attribute float aPh;uniform float uTime,uDpr,uCosmic;varying float vA;void main(){vA=(.25+.65*sin(uTime*1.6+aPh))*(1.-uCosmic);vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp((1.0+mod(aPh,1.2))*uDpr*(16./max(2.,-mv.z)),1.,3.5*uDpr);gl_Position=projectionMatrix*mv;}`,
   fragmentShader:`varying float vA;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;gl_FragColor=vec4(.85,.92,1.,smoothstep(.5,.06,r)*vA*.65);}`
 });
-scene.add(new THREE.Points(bsGeo,bgStarsMat));
+const bgStarsPoints=new THREE.Points(bsGeo,bgStarsMat);
+scene.add(bgStarsPoints);
 
 const N_SNOW=QL.n(2600,.65);
 const snowPos=new Float32Array(N_SNOW*3),snowMeta=new Float32Array(N_SNOW*4);
@@ -2828,7 +2829,8 @@ const snowMat=new THREE.ShaderMaterial({
       gl_FragColor=vec4(vCol,(soft*.72+core*.28)*vAlpha);
     }`
 });
-scene.add(new THREE.Points(snowGeo,snowMat));
+const snowPoints=new THREE.Points(snowGeo,snowMat);
+scene.add(snowPoints);
 
 // 镜头前景落雪大散景光斑（影院模式下模拟雪花贴近 35mm 镜头融化消散的光学散景）
 const N_BOKEH=26;
@@ -2907,7 +2909,8 @@ const lanMat=new THREE.ShaderMaterial({
       gl_FragColor=vec4(mix(vec3(1.,.52,.14),vec3(1.,.94,.72),core),(core+halo)*vA);
     }`
 });
-scene.add(new THREE.Points(lanGeo,lanMat));
+const lanPoints=new THREE.Points(lanGeo,lanMat);
+scene.add(lanPoints);
 
 // ============ 9.8 影院终幕：银河深空背景（引力透镜微弯）+ 中心 3D 体积渲染彩色圣诞球形星系 ============
 const cosmosGroup=new THREE.Group();
@@ -2987,7 +2990,7 @@ const bhMat=new THREE.ShaderMaterial({
 
     void main(){
       if(uAppear<.004)discard;
-      float R_BOUND=3.65;
+      float R_BOUND=mix(2.05,3.65,smoothstep(0.,.75,uAppear));
       vec3 ro=uInvRot*(cameraPosition-uHolePos);
       vec3 rd=normalize(uInvRot*(vWorldPos-cameraPosition));
 
@@ -3000,6 +3003,9 @@ const bhMat=new THREE.ShaderMaterial({
       vec3 vel=rd;
 
       float R_GAL=1.62*(.32+.68*uAppear);
+      float galCut=R_GAL*1.48;
+      float pPhase1=fract(uTime*.22)*1.38;
+      float pPhase2=fract(uTime*.22+.5)*1.38;
       float jitter=hash12(gl_FragCoord.xy+fract(uTime*.13)*19.);
       pos+=vel*(jitter*.042);
 
@@ -3013,23 +3019,28 @@ const bhMat=new THREE.ShaderMaterial({
         minR=min(minR,r);
         if(r>R_BOUND+.08&&dot(pos,vel)>0.)break;
 
-        float stepH=((r<R_GAL*1.52)?clamp(r*.072,.048,.086):clamp(r*.095,.085,.175))*${QL.stepMul};
+        float stepH=((r<galCut)?clamp(r*.076,.052,.092):clamp(r*.145,.125,.28))*${QL.stepMul};
         vec3 L=cross(pos,vel);
         float L2=dot(L,L);
-        // 柔和质心引力透镜偏折：让背景银河星辰绕球形星系核心优雅弯曲
-        vec3 acc=-0.26*L2*pos/pow(r2+.42,2.5);
+        // 柔和质心引力透镜偏折：让背景银河星辰绕球形星系核心优雅弯曲（无 pow 算术优化）
+        float d1=r2+.42;
+        float inv1=1./(d1*d1*sqrt(d1));
+        vec3 acc=-0.26*L2*pos*inv1;
         vec3 midPos=pos+vel*(.5*stepH)+acc*(.125*stepH*stepH);
         vec3 midVel=vel+acc*(.5*stepH);
         float mr2=dot(midPos,midPos);
         vec3 mL=cross(midPos,midVel);
-        vec3 acc2=-0.26*dot(mL,mL)*midPos/pow(mr2+.42,2.5);
+        float d2=mr2+.42;
+        float inv2=1./(d2*d2*sqrt(d2));
+        vec3 acc2=-0.26*dot(mL,mL)*midPos*inv2;
         vec3 nextPos=pos+midVel*stepH;
         vec3 nextVel=normalize(vel+acc2*stepH);
 
         float mr=sqrt(mr2);
-        if(mr<R_GAL*1.48){
+        if(mr<galCut){
           float rN=clamp(mr/max(R_GAL,.05),0.,1.5);
-          float sphereEnv=exp(-pow(max(0.,rN-.22)/.72,2.1))*(1.-smoothstep(1.05,1.46,rN));
+          float se=max(0.,rN-.22)/.72;
+          float sphereEnv=exp(-se*se)*(1.-smoothstep(1.05,1.46,rN));
           float coreGlow=exp(-rN*rN*24.);
 
           // 双正交倾斜球面参考系采样 4 通道预烘焙流体纹理，呈现真 3D 球形旋涡立体纵深
@@ -3053,13 +3064,17 @@ const bhMat=new THREE.ShaderMaterial({
           float shocks=max(nA.a,nB.a*.85);
 
           // 赤道星尘暖金光带（给球形星系一圈优雅的圣诞星环腰线）
-          float eqBelt=exp(-pow(midPos.y/(.13+rN*.12),2.))*smoothstep(.20,.48,rN)*(1.-smoothstep(.92,1.38,rN));
-          float pWave1=exp(-pow((rN-fract(uTime*.22)*1.38)*12.,2.))*smoothstep(.08,.34,rN)*(1.-smoothstep(.98,1.42,rN));
-          float pWave2=exp(-pow((rN-fract(uTime*.22+.5)*1.38)*14.,2.))*smoothstep(.08,.34,rN)*(1.-smoothstep(.98,1.42,rN));
+          float eqD=midPos.y/(.13+rN*.12);
+          float eqBelt=exp(-eqD*eqD)*smoothstep(.20,.48,rN)*(1.-smoothstep(.92,1.38,rN));
+          float pw1=(rN-pPhase1)*12.;
+          float pWave1=exp(-pw1*pw1)*smoothstep(.08,.34,rN)*(1.-smoothstep(.98,1.42,rN));
+          float pw2=(rN-pPhase2)*14.;
+          float pWave2=exp(-pw2*pw2)*smoothstep(.08,.34,rN)*(1.-smoothstep(.98,1.42,rN));
           float pulseW=(pWave1+pWave2*.75)*(.34+uAudio*.40);
 
           float armDensity=sphereEnv*(.16+.90*wisps)*(.36+.78*clouds);
-          float em=armDensity*(.22+.94*pow(darkDust,1.25))+sphereEnv*shocks*(.86+uAudio*.24);
+          float dustEm=darkDust*(.22+.78*darkDust);
+          float em=armDensity*(.22+.94*dustEm)+sphereEnv*shocks*(.86+uAudio*.24);
           em+=coreGlow*(.34+uAudio*.08)+eqBelt*(.36+.64*wisps)+sphereEnv*pulseW;
 
           float specPhaseA=phiA/TAU*2.+rN*.85+nA.g*.38+cosThA*.25-uTime*.03;
@@ -3090,7 +3105,8 @@ const bhMat=new THREE.ShaderMaterial({
       accumCol=accumCol/(1.+accumCol*.45);
 
       // 外缘细锐五彩圣诞光弧（呼应黑洞光子环的精致轮廓光）
-      float rimCaustic=exp(-pow((minR-R_GAL*.98)*8.5,2.));
+      float rcD=(minR-R_GAL*.98)*8.5;
+      float rimCaustic=exp(-rcD*rcD);
       float rAng=atan(pos.y,pos.x)-uTime*.18;
       vec3 rimCol=christmasGalaxyColor(rAng/TAU+.15,.3,.15);
       accumCol+=trans*rimCol*rimCaustic*.22;
@@ -4158,12 +4174,11 @@ const setMode=m=>{
           if(window.openGlobe){
             openGlobe({
               LITE:LITE,theme:THEMES[S.th],astroAtlas:ASTRO_ATLAS_URI,
-              onCard:opC,
               onOpaque:()=>{if(S.md===3)S.lost=1;const uv=$("unboxVeil");if(uv){uv.classList.remove("on","fade");}},
               onClose:()=>{S.lost=0;S.md=0;S.ldT=0;S.ld=0;resetCosmicFinale(false);S.targetLookY=.04;sy();}
             });
             const uv=$("unboxVeil");if(uv)uv.classList.add("fade");
-          }else opC();
+          }else{S.md=0;sy();}
         }
       },1450);
     },820);
@@ -4311,8 +4326,8 @@ const loop=now=>{
   if(S.premHold)premRendered=true;
   const f=1-Ex(-dt*4.2),pt=W<H*.8;
 
-  // 自适应画质：启动画面结束 1.5 秒后开始统计，60 帧一评，连续 2 轮偏低才温和降档，保持高清下限
-  if(!S.boot&&!S.premHold&&(now-S.bootT)>1500&&!document.hidden&&dt<.045){
+  // 自适应画质：启动画面结束 1.5 秒后开始统计，60 帧一评，连续 2 轮偏低才温和降档，爆发期不触发重分配卡顿
+  if(!S.boot&&!S.premHold&&!S.explodeActive&&(now-S.bootT)>1500&&!document.hidden&&dt<.045){
     S.fpsAcc+=dt;S.fpsN++;
     if(S.fpsN>=60){
       const avgDt=S.fpsAcc/S.fpsN,minCap=Math.min(LITE?1.5:1.25,devicePixelRatio||1);
@@ -4468,9 +4483,14 @@ const loop=now=>{
   snowGroundMat.depthWrite=cosMix<.05;
   snowGroundMesh.visible=cosMix<.98;
   bgStarsMat.uniforms.uTime.value=tm;bgStarsMat.uniforms.uCosmic.value=cosMix;
+  bgStarsPoints.visible=cosMix<.99;
   snowMat.uniforms.uTime.value=tm;snowMat.uniforms.uCosmic.value=cosMix;
+  snowPoints.visible=cosMix<.99;
   bkMat.uniforms.uTime.value=tm;bkMat.uniforms.uCinema.value=S.cinemaMix*(1-cosMix);
+  bokehPoints.visible=S.cinemaMix*(1-cosMix)>.005;
   lanMat.uniforms.uTime.value=tm;lanMat.uniforms.uVis.value=S.lnC*(1-cosMix);
+  lanPoints.visible=S.lnC*(1-cosMix)>.005;
+  pineMesh.visible=ex<.58&&aM<.45&&asmEase>.002;
   flashLight.intensity=S.flash*3.8;
   warmTreeLight.intensity=((.6+1.2*asmEase)+S.audioEnergy*.36)*(1-cosMix);
 
@@ -4770,26 +4790,37 @@ const loop=now=>{
 
   if(S.cosmic>.01){
     blurMat.uniforms.uRes.value.set(rtStreakA.width,rtStreakA.height);
-    blurMat.uniforms.tDiffuse.value=rtBloomA.texture;
-    blurMat.uniforms.uDir.value.set(4.5,0);
-    renderer.setRenderTarget(rtStreakB);
-    renderer.render(postSceneBlur,postCam);
+    if(QL.lite){
+      blurMat.uniforms.tDiffuse.value=rtBloomA.texture;
+      blurMat.uniforms.uDir.value.set(6.0,0);
+      renderer.setRenderTarget(rtStreakB);
+      renderer.render(postSceneBlur,postCam);
 
-    blurMat.uniforms.tDiffuse.value=rtStreakB.texture;
-    blurMat.uniforms.uDir.value.set(9.5,0);
-    renderer.setRenderTarget(rtStreakA);
-    renderer.render(postSceneBlur,postCam);
+      blurMat.uniforms.tDiffuse.value=rtStreakB.texture;
+      blurMat.uniforms.uDir.value.set(13.5,0);
+      renderer.setRenderTarget(rtStreakA);
+      renderer.render(postSceneBlur,postCam);
+    }else{
+      blurMat.uniforms.tDiffuse.value=rtBloomA.texture;
+      blurMat.uniforms.uDir.value.set(4.5,0);
+      renderer.setRenderTarget(rtStreakB);
+      renderer.render(postSceneBlur,postCam);
 
-    blurMat.uniforms.tDiffuse.value=rtStreakA.texture;
-    blurMat.uniforms.uDir.value.set(16.0,0);
-    renderer.setRenderTarget(rtStreakB);
-    renderer.render(postSceneBlur,postCam);
+      blurMat.uniforms.tDiffuse.value=rtStreakB.texture;
+      blurMat.uniforms.uDir.value.set(9.5,0);
+      renderer.setRenderTarget(rtStreakA);
+      renderer.render(postSceneBlur,postCam);
 
-    blurMat.uniforms.tDiffuse.value=rtStreakB.texture;
-    blurMat.uniforms.uDir.value.set(10.0,0);
-    renderer.setRenderTarget(rtStreakA);
-    renderer.render(postSceneBlur,postCam);
+      blurMat.uniforms.tDiffuse.value=rtStreakA.texture;
+      blurMat.uniforms.uDir.value.set(16.0,0);
+      renderer.setRenderTarget(rtStreakB);
+      renderer.render(postSceneBlur,postCam);
 
+      blurMat.uniforms.tDiffuse.value=rtStreakB.texture;
+      blurMat.uniforms.uDir.value.set(10.0,0);
+      renderer.setRenderTarget(rtStreakA);
+      renderer.render(postSceneBlur,postCam);
+    }
     blurMat.uniforms.uRes.value.set(rtBloomA.width,rtBloomA.height);
   }
 
@@ -4817,11 +4848,49 @@ const finishBoot=()=>{
 };
 S.boot=1;
 try{
-  // 以真实渲染目标编译场景内全部材质（含终幕星系、烟花、流星、雪橇、金星彩带等默认隐藏的对象）
+  // 以真实渲染目标编译并执行 16x16 剪裁实绘制，驱动移动端 Metal/ANGLE 预先落盘 PSO 与 VBO，彻底消除星系与黑洞首帧出现卡顿
+  const prevCamPos=camera.position.clone(),prevCamQuat=camera.quaternion.clone();
+  const prevStates={
+    cos:cosmosGroup.visible,bh:bhMesh.visible,pl:bhPlasma.visible,cs:coreStarMesh.visible,
+    jt:jetGroup.visible,gr:galRingMesh.visible,sh:shockMesh.visible,wt:wishTextMesh.visible,
+    rb:starRibbonGroup.visible,sl:sleighMesh.visible,mt:meteorMeshes[0]?meteorMeshes[0].visible:false
+  };
+  camera.position.set(0,.2,3.8);camera.lookAt(0,.16,0);camera.updateMatrixWorld();
+  cosmosGroup.visible=bhMesh.visible=bhPlasma.visible=coreStarMesh.visible=jetGroup.visible=galRingMesh.visible=shockMesh.visible=wishTextMesh.visible=starRibbonGroup.visible=sleighMesh.visible=true;
+  if(meteorMeshes[0]){meteorMeshes[0].visible=true;meteorMeshes[0].material.uniforms.uFade.value=.5;}
+  bhMat.uniforms.uAppear.value=.5;cgMat.uniforms.uAppear.value=.5;coreStarMat.uniforms.uAppear.value=.5;
+  jetMat.uniforms.uAppear.value=.5;galRingMat.uniforms.uAppear.value=.5;shockMat.uniforms.uProg.value=.5;
+  csMat.uniforms.uVis.value=.5;wishTextMat.uniforms.uOpacity.value=.5;wishTextMat.uniforms.uGather.value=.5;
+  sleighMat.uniforms.uOpacity.value=.5;starRibbonMat.uniforms.uAppear.value=.5;starRibbonDustMat.uniforms.uAppear.value=.5;
+
+  const setTiny=rt=>{if(rt.scissor){rt.scissor.set(0,0,Math.min(16,rt.width),Math.min(16,rt.height));rt.scissorTest=true;}};
+  const clrTiny=rt=>{if(rt.scissor){rt.scissorTest=false;rt.scissor.set(0,0,rt.width,rt.height);}renderer.setRenderTarget(rt);renderer.clear();};
+  setTiny(rtScene);setTiny(rtBloomA);setTiny(rtBloomB);setTiny(rtStreakB);setTiny(rtStreakA);
   renderer.setRenderTarget(rtScene);
   renderer.compile(scene,camera);
+  renderer.render(scene,camera);
   [postSceneBright,postSceneBlur,postSceneComp].forEach(s=>renderer.compile(s,postCam));
+  brightMat.uniforms.tDiffuse.value=rtScene.texture;
+  renderer.setRenderTarget(rtBloomA);renderer.render(postSceneBright,postCam);
+  blurMat.uniforms.uRes.value.set(rtStreakA.width,rtStreakA.height);
+  blurMat.uniforms.tDiffuse.value=rtBloomA.texture;blurMat.uniforms.uDir.value.set(6.,0);
+  renderer.setRenderTarget(rtStreakB);renderer.render(postSceneBlur,postCam);
+  blurMat.uniforms.tDiffuse.value=rtStreakB.texture;blurMat.uniforms.uDir.value.set(13.5,0);
+  renderer.setRenderTarget(rtStreakA);renderer.render(postSceneBlur,postCam);
+  blurMat.uniforms.uRes.value.set(rtBloomA.width,rtBloomA.height);
+  [rtScene,rtBloomA,rtBloomB,rtStreakB,rtStreakA].forEach(clrTiny);
   renderer.setRenderTarget(null);
+
+  camera.position.copy(prevCamPos);camera.quaternion.copy(prevCamQuat);camera.updateMatrixWorld();
+  cosmosGroup.visible=prevStates.cos;bhMesh.visible=prevStates.bh;bhPlasma.visible=prevStates.pl;
+  coreStarMesh.visible=prevStates.cs;jetGroup.visible=prevStates.jt;galRingMesh.visible=prevStates.gr;
+  shockMesh.visible=prevStates.sh;wishTextMesh.visible=prevStates.wt;starRibbonGroup.visible=prevStates.rb;
+  sleighMesh.visible=prevStates.sl;
+  if(meteorMeshes[0]){meteorMeshes[0].visible=prevStates.mt;meteorMeshes[0].material.uniforms.uFade.value=0;}
+  bhMat.uniforms.uAppear.value=0;cgMat.uniforms.uAppear.value=0;coreStarMat.uniforms.uAppear.value=0;
+  jetMat.uniforms.uAppear.value=0;galRingMat.uniforms.uAppear.value=0;shockMat.uniforms.uProg.value=0;
+  csMat.uniforms.uVis.value=0;wishTextMat.uniforms.uOpacity.value=0;wishTextMat.uniforms.uGather.value=0;
+  sleighMat.uniforms.uOpacity.value=0;starRibbonMat.uniforms.uAppear.value=0;starRibbonDustMat.uniforms.uAppear.value=0;
 }catch(e){try{renderer.setRenderTarget(null);}catch(_){}console.warn("shader warm-up skipped",e);}
 requestAnimationFrame(loop);
 {
@@ -4935,7 +5004,6 @@ root.innerHTML = '<canvas id="glc"></canvas><div class="glt" id="glh"></div>' +
   '<button class="b" data-g="shake">✧ 摇一摇</button>' +
   '<button class="b o" data-g="go">✦ 进入极光银河</button>' +
   '<button class="b o" data-g="back" hidden>↺ 重聚水晶球</button>' +
-  '<button class="b" data-g="card">✉ 贺卡</button>' +
   '<button class="b" data-g="close">✕ 返回圣诞树</button></div>';
 document.body.appendChild(root);
 const cv = root.querySelector('#glc'), hintEl = root.querySelector('#glh'), bar = root.querySelector('#glb');
@@ -5385,11 +5453,11 @@ const rtMW = new T.WebGLRenderTarget(512, 256, {
   });
   const bg = new T.Mesh(new T.SphereGeometry(300, 32, 24), m); bg.renderOrder = -10; bg.frustumCulled = false; scene.add(bg);
 
-  // Merged 31-tile Hubble/JWST sky-sphere billboard mesh (1 draw call, native mipmapped sampling, zero empty-sky shader cost)
+  // Merged 84-tile 360° Hubble/JWST sky-sphere billboard mesh (1 draw call, native mipmapped sampling, zero empty-sky shader cost)
   const tiles = [
-    [-.52,-.24,-.82,0,1,0,.15,.14,2,1,1.42],[.48,-.28,-.83,0,1,0,.14,-.22,1,0,1.36],
-    [-.18,-.48,-.86,0,1,0,.14,.35,0,0,1.32],[.24,-.44,-.86,0,1,0,.15,-.18,0,1,1.35],
-    [-.66,.08,-.74,0,1,0,.16,-.12,2,0,1.25],[.62,.10,-.78,0,1,0,.145,.40,1,1,1.24],
+    [-.52,-.24,-.82,0,1,0,.15,.14,2,1,1.38],[.48,-.28,-.83,0,1,0,.14,-.22,1,0,1.34],
+    [-.18,-.48,-.86,0,1,0,.14,.35,0,0,1.30],[.24,-.44,-.86,0,1,0,.15,-.18,0,1,1.32],
+    [-.66,.08,-.74,0,1,0,.155,-.12,2,0,1.24],[.62,.10,-.78,0,1,0,.145,.40,1,1,1.24],
     [-.30,.12,-.95,0,1,0,.072,1.15,2,1,1.18],[.26,.06,-.96,0,1,0,.065,-.85,0,0,1.15],
     [.02,-.14,-.99,0,1,0,.058,.62,1,0,1.16],[-.06,.24,-.97,0,1,0,.062,-.45,0,1,1.14],
     [.38,-.06,-.92,0,1,0,.052,.95,2,1,1.12],[-.42,-.04,-.90,0,1,0,.055,-.68,1,0,1.12],
@@ -5400,9 +5468,40 @@ const rtMW = new T.WebGLRenderTarget(512, 256, {
     [.68,.26,-.68,0,1,0,.082,.55,0,1,1.18],[-.92,-.16,-.36,0,1,0,.155,.30,0,1,1.28],
     [-.88,.18,.42,0,1,0,.145,-.35,2,0,1.24],[-.85,-.38,.35,0,1,0,.088,.48,2,1,1.18],
     [-.86,.06,-.50,0,1,0,.065,-.92,1,0,1.14],[.40,-.22,.89,0,1,0,.15,.18,2,1,1.30],
-    [-.42,-.24,.87,0,1,0,.145,-.30,0,0,1.26],[.04,-.12,.98,0,1,0,.16,.10,1,1,1.24],
+    [-.42,-.24,.87,0,1,0,.145,-.30,0,0,1.26],[.04,-.12,.98,0,1,0,.155,.10,1,1,1.24],
     [.22,.28,.93,0,1,0,.078,-.52,1,0,1.18],[-.25,.30,.92,0,1,0,.072,.64,0,1,1.16],
-    [-.15,-.84,-.52,0,0,1,.15,.24,1,0,1.22]
+    [-.15,-.84,-.52,0,0,1,.15,.24,1,0,1.22],
+    // Dense back hemisphere behind the Milky Way (+Z sector)
+    [-.12,-.52,.84,0,1,0,.145,.42,2,1,1.34],[.34,-.54,.77,0,1,0,.14,-.34,0,1,1.32],
+    [-.60,-.44,.66,0,1,0,.138,.66,1,0,1.30],[.64,-.42,.64,0,1,0,.135,-.58,2,0,1.28],
+    [-.16,.16,.97,0,1,0,.074,1.22,0,1,1.20],[.20,.04,.98,0,1,0,.068,-.74,2,1,1.18],
+    [-.48,.18,.86,0,1,0,.132,.88,1,1,1.24],[.54,.22,.81,0,1,0,.128,-.92,0,0,1.24],
+    [.00,.52,.85,0,1,0,.145,.25,2,1,1.26],[-.44,.52,.73,0,1,0,.118,-.48,1,0,1.22],
+    [.46,.48,.74,0,1,0,.115,.54,0,1,1.22],[-.76,.32,.56,0,1,0,.095,-1.05,2,1,1.18],
+    [.76,.30,.58,0,1,0,.092,.95,1,1,1.18],[-.64,-.12,.76,0,1,0,.082,-.38,0,0,1.16],
+    [.66,-.10,.74,0,1,0,.086,.44,2,0,1.16],[-.26,-.28,.92,0,1,0,.062,1.42,1,0,1.14],
+    [.28,-.30,.91,0,1,0,.064,-1.35,0,1,1.14],[-.08,.36,.93,0,1,0,.060,.78,1,1,1.14],
+    [-.58,.40,.71,0,1,0,.068,-1.18,2,0,1.15],[.58,.38,.72,0,1,0,.070,1.12,1,0,1.15],
+    [-.82,-.14,.55,0,1,0,.130,.18,2,1,1.24],[.82,-.12,.56,0,1,0,.126,-.26,0,1,1.24],
+    [-.36,.68,.64,0,1,0,.092,.62,2,0,1.18],[.34,.66,.67,0,1,0,.088,-.64,1,1,1.18],
+    [-.42,-.66,.62,0,1,0,.110,.82,0,0,1.22],[.44,-.64,.63,0,1,0,.105,-.76,2,1,1.22],
+    // East (+X) & West (-X) flank enrichment across varied latitudes
+    [.96,-.04,.28,0,1,0,.112,.36,0,1,1.22],[.96,.02,-.28,0,1,0,.108,-.42,2,0,1.20],
+    [.86,.44,-.24,0,1,0,.094,.78,1,1,1.18],[.86,-.46,-.22,0,1,0,.098,-.68,0,0,1.20],
+    [.84,.42,.34,0,1,0,.088,-1.12,2,1,1.16],[.74,-.58,.34,0,1,0,.084,.92,1,0,1.18],
+    [-.96,-.02,.28,0,1,0,.114,-.34,1,1,1.22],[-.96,.04,-.28,0,1,0,.106,.46,0,0,1.20],
+    [-.86,.46,-.22,0,1,0,.096,-.76,2,1,1.18],[-.86,-.44,-.26,0,1,0,.102,.64,1,0,1.20],
+    [-.84,.40,.36,0,1,0,.090,1.08,0,1,1.16],[-.74,-.56,.37,0,1,0,.086,-.88,2,0,1.18],
+    // High-latitude & Polar sky coverage (safe [0,0,1] up-vector wherever |y| > 0.75)
+    [.12,.84,.53,0,0,1,.142,-.28,2,1,1.22],[-.18,.86,-.48,0,0,1,.135,.52,0,1,1.20],
+    [.52,.82,.24,0,0,1,.095,1.04,1,0,1.16],[-.54,.81,-.22,0,0,1,.098,-.96,2,0,1.16],
+    [.04,.82,-.57,0,0,1,.118,.34,1,1,1.18],[.46,.62,-.63,0,1,0,.084,-.52,0,0,1.16],
+    [.16,-.85,.50,0,0,1,.142,.42,0,1,1.24],[-.50,-.83,.26,0,0,1,.104,-.66,2,1,1.20],
+    [.54,-.80,-.26,0,0,1,.102,.84,1,1,1.20],[-.48,-.64,-.60,0,1,0,.088,-1.18,2,0,1.18],
+    [.50,-.62,-.60,0,1,0,.092,.94,0,0,1.18],
+    // Front-sector mid/far depth & filament balancing
+    [-.64,.38,-.66,0,1,0,.076,.74,1,1,1.16],[.68,-.04,-.73,0,1,0,.058,-1.28,2,0,1.12],
+    [-.12,-.24,-.96,0,1,0,.054,.88,0,1,1.14],[.34,.52,-.78,0,1,0,.068,-.72,1,0,1.16]
   ];
   const aPos = new Float32Array(tiles.length * 4 * 3), aUv = new Float32Array(tiles.length * 4 * 2),
         aLoc = new Float32Array(tiles.length * 4 * 2), aGain = new Float32Array(tiles.length * 4),
@@ -5448,8 +5547,12 @@ const rtMW = new T.WebGLRenderTarget(512, 256, {
   });
   const astroMesh = new T.Mesh(aGeo, aMat); astroMesh.renderOrder = -9; astroMesh.frustumCulled = false; scene.add(astroMesh);
 
-  // 2 Quasar diffraction-spike billboards (4 triangles total)
-  const qDirs = [[-.56, -.38, -.73], [.46, .32, -.82]];
+  // 10 Quasar diffraction-spike billboards around 360° sky
+  const qDirs = [
+    [-.56, -.38, -.73], [.46, .32, -.82],
+    [.24, .18, .95], [-.38, -.26, .89], [.62, -.42, .66], [-.66, .38, .64],
+    [.90, .28, -.32], [-.88, -.32, -.35], [.78, -.16, .60], [-.74, .50, -.44]
+  ];
   const qPos = new Float32Array(qDirs.length * 4 * 3), qLoc = new Float32Array(qDirs.length * 4 * 2), qIdx = new Uint16Array(qDirs.length * 6);
   qDirs.forEach((qd, i) => {
     _c.set(qd[0], qd[1], qd[2]).normalize(); _ru.set(0, 1, 0);
@@ -5476,6 +5579,250 @@ const rtMW = new T.WebGLRenderTarget(512, 256, {
       'vec3 col=mix(vec3(.58,.78,1.2),vec3(1.,.98,1.1),exp(-d*d*65.))*(core+sp*.42);gl_FragColor=vec4(col*uSpace,1.);}'
   });
   const quasarMesh = new T.Mesh(qGeo, qMat); quasarMesh.renderOrder = -8; quasarMesh.frustumCulled = false; scene.add(quasarMesh);
+
+  /* ---------------- Northern & Southern Celestial Hemisphere Constellations (Astronomical RA/Dec) ---------------- */
+  {
+    const R_CON = 236;
+    const raDecToVec = (raH, decDeg) => {
+      const ra = raH * Math.PI / 12, dec = decDeg * Math.PI / 180, cd = Math.cos(dec);
+      return [R_CON * cd * Math.sin(ra), R_CON * Math.sin(dec), -R_CON * cd * Math.cos(ra)];
+    };
+    const tintRGB = { B: [.76, .88, 1.0], W: [.96, .98, 1.0], Y: [1.0, .92, .72], O: [1.0, .74, .48] };
+    // [stars:[raH,decDeg,mag,tint], edges:[i,j]] covering North Celestial Pole (+50..+90), North mid-sky, Orion equator, South mid-sky, and South Celestial Pole (-55..-90)
+    const CON_DATA = [
+      // --- North Celestial Pole & Circumpolar ---
+      { s: [[2.53,89.26,2.0,'Y'],[17.54,86.59,4.3,'W'],[16.77,82.04,4.2,'Y'],[15.73,77.79,4.3,'W'],[16.29,75.75,4.9,'W'],[15.35,71.83,3.0,'W'],[14.85,74.16,2.1,'O']], e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]] }, // Ursa Minor (Polaris)
+      { s: [[11.06,61.75,1.8,'O'],[11.03,56.38,2.4,'W'],[11.90,53.69,2.4,'W'],[12.26,57.03,3.3,'W'],[12.90,55.96,1.8,'W'],[13.40,54.93,2.2,'W'],[13.79,49.31,1.9,'B'],[8.50,60.72,3.4,'Y'],[9.55,51.68,3.2,'W']], e: [[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6],[0,7],[7,8],[8,2]] }, // Ursa Major
+      { s: [[0.15,59.15,2.3,'W'],[0.68,56.54,2.2,'O'],[0.95,60.72,2.2,'B'],[1.43,60.24,2.7,'W'],[1.91,63.67,3.4,'B']], e: [[0,1],[1,2],[2,3],[3,4]] }, // Cassiopeia
+      { s: [[11.52,69.33,3.8,'O'],[12.56,69.79,3.9,'B'],[14.07,64.38,3.7,'W'],[15.42,58.97,3.3,'O'],[16.03,58.57,4.0,'Y'],[16.40,61.51,2.7,'Y'],[17.15,65.71,3.2,'B'],[17.61,68.76,4.8,'W'],[18.35,72.73,3.6,'Y'],[19.21,67.66,3.1,'Y'],[19.80,70.27,3.8,'Y'],[17.89,56.87,3.7,'O'],[17.54,55.18,4.9,'W'],[17.51,52.30,2.8,'Y'],[17.94,51.49,2.2,'O']], e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[8,11],[11,12],[12,13],[13,14],[14,11]] }, // Draco
+      { s: [[21.31,62.59,2.5,'W'],[21.48,70.56,3.2,'B'],[23.66,77.63,3.2,'O'],[22.83,66.20,3.5,'O'],[22.18,58.20,3.4,'O']], e: [[0,1],[1,2],[2,3],[3,4],[4,0],[1,3]] }, // Cepheus
+      { s: [[4.90,66.34,4.3,'B'],[5.06,60.44,4.0,'Y'],[3.48,59.94,4.2,'B'],[4.95,53.75,4.4,'W'],[3.84,71.33,4.6,'W']], e: [[4,2],[2,0],[0,1],[1,3]] }, // Camelopardalis
+      // --- Northern Mid-Latitude Hemisphere ---
+      { s: [[20.69,45.28,1.25,'W'],[20.37,40.26,2.2,'Y'],[19.51,27.96,3.1,'Y'],[19.75,45.13,2.9,'B'],[20.77,33.97,2.5,'O'],[21.22,30.23,3.2,'Y']], e: [[0,1],[1,2],[3,1],[1,4],[4,5]] }, // Cygnus
+      { s: [[18.62,38.78,0.03,'B'],[18.74,39.67,4.6,'W'],[18.75,37.60,4.3,'W'],[18.91,36.90,4.2,'O'],[18.98,32.69,3.2,'B'],[18.83,33.36,3.5,'B']], e: [[0,1],[0,2],[1,2],[2,3],[3,4],[4,5],[5,2]] }, // Lyra
+      { s: [[3.41,49.86,1.8,'Y'],[3.08,53.51,2.9,'Y'],[3.72,47.79,3.0,'B'],[3.96,40.01,2.9,'B'],[3.90,31.88,2.9,'B'],[3.14,40.96,2.1,'B'],[3.09,38.84,3.4,'O']], e: [[1,0],[0,2],[2,3],[3,4],[0,5],[5,6]] }, // Perseus
+      { s: [[5.28,46.00,0.08,'Y'],[5.99,44.95,1.9,'W'],[5.99,37.21,2.6,'W'],[4.95,33.17,2.7,'O'],[5.03,43.82,3.0,'Y'],[5.11,41.23,3.2,'B'],[5.44,28.61,1.65,'B']], e: [[0,1],[1,2],[2,6],[6,3],[3,4],[4,0],[4,5]] }, // Auriga
+      { s: [[14.26,19.18,-0.05,'O'],[13.91,18.40,2.7,'Y'],[14.69,13.73,3.8,'W'],[14.75,27.07,2.4,'O'],[15.26,33.31,3.5,'Y'],[15.03,40.39,3.5,'Y'],[14.53,38.31,3.0,'W'],[14.53,30.37,3.6,'O']], e: [[1,0],[0,2],[0,3],[3,4],[4,5],[5,6],[6,7],[7,0]] }, // Bootes
+      { s: [[10.14,11.97,1.35,'B'],[10.12,16.76,3.5,'W'],[10.33,19.84,2.0,'O'],[10.28,23.42,3.4,'W'],[9.88,26.01,3.9,'O'],[9.76,23.77,3.0,'Y'],[11.24,20.52,2.6,'W'],[11.24,15.43,3.3,'W'],[11.82,14.57,2.1,'W']], e: [[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[6,7],[7,0],[6,8],[7,8]] }, // Leo
+      { s: [[7.58,31.89,1.6,'W'],[7.76,28.03,1.14,'O'],[6.63,16.40,1.9,'W'],[7.34,21.98,3.5,'W'],[6.73,25.13,3.1,'Y'],[6.38,22.51,2.9,'O'],[6.75,12.90,3.4,'Y'],[7.74,24.40,3.6,'Y']], e: [[0,1],[0,4],[4,5],[1,7],[7,3],[3,2],[3,6]] }, // Gemini
+      { s: [[23.08,15.21,2.5,'B'],[23.06,28.08,2.4,'O'],[0.22,15.18,2.8,'B'],[21.74,9.87,2.4,'O'],[22.69,10.83,3.4,'B'],[0.14,29.09,2.1,'B'],[0.66,30.86,3.3,'O'],[1.16,35.62,2.1,'O'],[2.07,42.33,2.1,'O']], e: [[0,1],[1,5],[5,2],[2,0],[0,4],[4,3],[5,6],[6,7],[7,8]] }, // Pegasus + Andromeda
+      { s: [[19.85,8.87,0.77,'W'],[19.77,10.61,2.7,'O'],[19.92,6.41,3.7,'Y'],[20.19,-0.82,3.2,'B'],[19.42,3.11,3.4,'W'],[19.09,13.86,3.0,'W'],[19.10,-4.88,3.4,'B']], e: [[2,0],[0,1],[1,5],[0,4],[4,6],[4,3],[3,2]] }, // Aquila
+      { s: [[17.24,14.39,3.1,'O'],[16.50,21.49,2.8,'Y'],[17.25,24.84,3.1,'W'],[17.25,36.81,3.2,'O'],[17.00,30.93,3.9,'W'],[16.69,31.60,2.8,'Y'],[16.71,38.92,3.5,'Y'],[17.66,46.01,3.8,'B'],[16.37,19.15,3.7,'W']], e: [[5,4],[4,3],[3,6],[6,5],[3,7],[4,2],[2,0],[5,1],[1,8]] }, // Hercules
+      { s: [[4.60,16.51,0.85,'O'],[4.48,15.87,3.4,'W'],[4.33,15.63,3.7,'Y'],[4.48,19.18,3.5,'O'],[5.44,28.61,1.65,'B'],[5.63,21.14,3.0,'B'],[3.79,24.11,2.9,'B']], e: [[0,1],[1,2],[2,3],[3,4],[0,5],[3,6]] }, // Taurus
+      { s: [[15.55,31.36,4.1,'B'],[15.46,29.11,3.7,'W'],[15.58,26.71,2.2,'W'],[15.71,26.30,3.8,'W'],[15.83,26.07,4.6,'Y'],[15.96,26.88,4.1,'O'],[16.02,29.85,5.0,'W']], e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]] }, // Corona Borealis
+      { s: [[2.12,23.46,2.0,'O'],[1.91,20.81,2.6,'W'],[1.89,19.29,3.9,'W'],[1.88,29.58,3.4,'Y'],[2.16,34.99,3.0,'W'],[2.29,33.85,4.0,'W']], e: [[0,1],[1,2],[3,4],[4,5],[5,3]] }, // Aries + Triangulum
+      { s: [[13.42,-11.16,0.97,'B'],[12.69,-1.45,2.7,'W'],[12.93,3.40,3.4,'O'],[13.04,10.96,2.8,'Y'],[13.58,-0.60,3.4,'W'],[12.33,-0.67,3.9,'W'],[11.84,1.76,3.6,'Y']], e: [[0,4],[4,1],[1,5],[5,6],[1,2],[2,3]] }, // Virgo
+      // --- Equatorial Bridge ---
+      { s: [[5.92,7.41,0.50,'O'],[5.42,6.35,1.64,'B'],[5.53,-0.30,2.23,'B'],[5.60,-1.20,1.69,'B'],[5.68,-1.94,1.77,'B'],[5.80,-9.67,2.09,'B'],[5.24,-8.20,0.13,'B'],[5.59,9.93,3.5,'B']], e: [[7,0],[7,1],[0,1],[0,4],[1,2],[2,3],[3,4],[4,5],[2,6],[5,6]] }, // Orion
+      // --- Southern Mid-Latitude Hemisphere ---
+      { s: [[6.75,-16.72,-1.46,'B'],[6.38,-17.96,1.98,'B'],[7.06,-15.63,4.1,'B'],[7.14,-26.39,1.84,'Y'],[6.98,-28.97,1.50,'B'],[7.40,-29.30,2.45,'B'],[6.34,-30.06,3.0,'B'],[7.05,-23.83,3.0,'B']], e: [[1,0],[0,2],[0,7],[7,3],[3,4],[4,6],[3,5]] }, // Canis Major (Sirius)
+      { s: [[16.49,-26.43,0.96,'O'],[16.09,-19.81,2.6,'B'],[16.01,-22.62,2.3,'B'],[15.98,-26.11,2.9,'B'],[16.60,-28.22,2.8,'B'],[16.84,-34.29,2.3,'O'],[16.91,-42.36,3.6,'O'],[17.62,-43.00,1.87,'Y'],[17.71,-39.03,2.4,'B'],[17.56,-37.10,1.63,'B'],[17.51,-37.29,2.7,'B']], e: [[1,0],[2,0],[3,0],[0,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10]] }, // Scorpius
+      { s: [[18.10,-30.42,3.0,'O'],[18.35,-29.83,2.7,'O'],[18.40,-34.38,1.85,'B'],[19.04,-29.88,2.6,'W'],[18.47,-25.42,2.8,'O'],[18.92,-26.30,2.02,'B'],[19.12,-27.67,3.3,'O'],[18.76,-26.99,3.2,'B']], e: [[0,1],[1,2],[2,3],[3,6],[6,5],[5,7],[7,4],[4,1],[7,1],[7,3]] }, // Sagittarius (Teapot)
+      { s: [[1.63,-57.24,0.46,'B'],[2.97,-40.30,2.9,'W'],[4.30,-33.80,3.6,'B'],[3.33,-21.76,3.7,'O'],[3.97,-13.51,3.0,'O'],[5.13,-5.09,2.8,'W']], e: [[5,4],[4,3],[3,2],[2,1],[1,0]] }, // Eridanus
+      { s: [[22.14,-46.96,1.74,'B'],[22.71,-46.88,2.1,'O'],[21.90,-37.37,3.0,'B'],[22.49,-43.50,4.0,'O'],[22.81,-51.32,3.5,'W'],[23.01,-52.75,4.1,'O']], e: [[2,0],[0,3],[3,1],[1,4],[4,5]] }, // Grus
+      { s: [[0.44,-42.31,2.4,'O'],[1.10,-46.72,3.3,'O'],[1.47,-43.32,3.4,'O'],[0.16,-45.75,3.9,'O'],[0.44,-43.68,3.9,'W']], e: [[0,3],[3,1],[1,2],[2,0],[0,4]] }, // Phoenix
+      { s: [[22.96,-29.62,1.16,'W'],[22.68,-27.04,4.2,'B'],[22.53,-32.35,4.3,'W'],[21.78,-16.13,2.9,'W'],[20.35,-14.78,3.1,'Y'],[20.29,-12.51,3.6,'Y'],[20.86,-26.92,4.1,'O'],[21.44,-22.41,3.7,'Y']], e: [[0,1],[1,2],[2,0],[5,4],[4,6],[6,7],[7,3],[3,4]] }, // Piscis Austrinus + Capricornus
+      { s: [[8.16,-47.34,1.78,'B'],[8.75,-54.71,1.96,'W'],[9.37,-55.01,2.5,'B'],[10.78,-49.42,2.7,'Y'],[9.13,-43.43,2.2,'O'],[8.06,-40.00,2.25,'B'],[8.13,-24.30,2.8,'Y'],[7.29,-37.10,2.7,'O']], e: [[0,1],[1,2],[2,3],[3,4],[4,0],[0,5],[5,6],[5,7]] }, // Vela + Puppis
+      { s: [[9.46,-8.66,1.98,'O'],[8.92,5.95,3.1,'O'],[9.86,-14.85,4.1,'O'],[10.83,-16.19,3.1,'O'],[13.32,-23.17,3.0,'Y'],[12.26,-17.54,2.6,'B'],[12.50,-16.52,2.9,'W'],[12.57,-23.40,2.7,'Y'],[12.17,-22.62,3.0,'O']], e: [[1,0],[0,2],[2,3],[3,4],[5,6],[6,7],[7,8],[8,5]] }, // Hydra + Corvus
+      // --- South Celestial Pole & Circumpolar ---
+      { s: [[21.15,-88.95,5.4,'W'],[21.69,-77.39,3.7,'O'],[22.77,-81.38,4.1,'W'],[14.45,-83.67,4.3,'O'],[0.03,-77.07,4.8,'O'],[21.08,-77.02,5.1,'W']], e: [[0,2],[2,1],[1,5],[5,3],[3,4],[4,2]] }, // Octans (South Pole)
+      { s: [[12.44,-63.10,0.76,'B'],[12.52,-57.11,1.63,'O'],[12.80,-59.69,1.25,'B'],[12.25,-58.75,2.8,'B'],[12.36,-60.40,3.6,'O']], e: [[0,1],[2,3]] }, // Crux (Southern Cross)
+      { s: [[14.66,-60.83,-0.01,'Y'],[14.06,-60.37,0.61,'B'],[13.67,-53.47,2.3,'B'],[12.69,-48.96,2.2,'W'],[14.11,-36.37,2.1,'O'],[14.59,-42.16,2.3,'B'],[13.93,-47.29,2.5,'B']], e: [[0,1],[1,2],[2,3],[2,6],[6,5],[5,4]] }, // Centaurus
+      { s: [[6.40,-52.70,-0.74,'Y'],[9.22,-69.72,1.68,'W'],[8.38,-59.51,1.86,'O'],[9.28,-59.28,2.25,'W'],[10.72,-64.39,2.76,'B'],[9.79,-65.07,3.0,'W'],[10.23,-70.04,3.3,'B']], e: [[0,2],[2,3],[3,4],[4,6],[6,1],[1,5],[5,2]] }, // Carina (Canopus)
+      { s: [[16.81,-69.03,1.91,'O'],[15.92,-63.43,2.85,'Y'],[15.32,-68.68,2.89,'W']], e: [[0,1],[1,2],[2,0]] }, // Triangulum Australe
+      { s: [[20.43,-56.74,1.94,'B'],[20.75,-66.20,3.4,'W'],[21.44,-65.37,4.2,'Y'],[20.15,-66.18,3.6,'Y'],[17.77,-64.72,3.6,'O'],[14.80,-79.04,3.8,'O'],[16.72,-77.52,4.2,'O'],[16.56,-78.90,3.9,'O']], e: [[0,1],[1,2],[1,3],[3,4],[5,6],[6,7],[7,5]] }, // Pavo + Apus
+      { s: [[22.31,-60.26,2.86,'O'],[23.29,-58.24,4.0,'Y'],[0.53,-62.96,4.4,'B'],[0.33,-64.87,4.2,'Y'],[1.98,-61.57,2.86,'W'],[0.43,-77.25,2.80,'Y'],[3.79,-74.24,3.24,'O']], e: [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,4]] }, // Tucana + Hydrus
+      { s: [[12.62,-69.14,2.7,'B'],[12.77,-68.11,3.0,'B'],[11.76,-66.73,3.6,'W'],[12.54,-72.13,3.9,'B'],[8.31,-76.92,4.1,'Y'],[10.59,-78.61,4.1,'O'],[12.31,-79.31,4.3,'B']], e: [[2,0],[0,1],[1,3],[3,0],[4,5],[5,6]] } // Musca + Chamaeleon
+    ];
+    // Build soft cosmic nebula clouds cradling each Northern & Southern constellation + Polar veils (1 merged draw call)
+    {
+      const R_NEB = 240, nebQuads = [];
+      const nC = new T.Vector3(), nV = new T.Vector3(), nAx = new T.Vector3(), nB = new T.Vector3();
+      const nRu = new T.Vector3(), nRt = new T.Vector3(), nUp = new T.Vector3(), nRx = new T.Vector3(), nUy = new T.Vector3(), nVp = new T.Vector3();
+      const NEB_N = [
+        [[.12,.38,.88],[.24,.82,.98]],
+        [[.28,.22,.82],[.68,.42,1.0]],
+        [[.10,.48,.76],[.82,.44,.78]]
+      ];
+      const NEB_S = [
+        [[.62,.22,.52],[1.0,.62,.32]],
+        [[.46,.18,.66],[.96,.40,.58]],
+        [[.52,.26,.48],[.88,.58,.86]]
+      ];
+      CON_DATA.forEach((c, ci) => {
+        nC.set(0, 0, 0);
+        const dirs = c.s.map(st => {
+          const ra = st[0] * Math.PI / 12, dec = st[1] * Math.PI / 180, cd = Math.cos(dec);
+          const v = new T.Vector3(cd * Math.sin(ra), Math.sin(dec), -cd * Math.cos(ra));
+          nC.add(v);
+          return v;
+        });
+        if (nC.lengthSq() < 1e-6) nC.set(0, 1, 0);
+        nC.normalize();
+        let span = .12, farD2 = 0;
+        nAx.set(0, 0, 0);
+        for (let i = 0; i < dirs.length; i++) {
+          const ang = Math.acos(Math.max(-1, Math.min(1, nC.dot(dirs[i]))));
+          if (ang > span) span = ang;
+          for (let j = i + 1; j < dirs.length; j++) {
+            const d2 = dirs[i].distanceToSquared(dirs[j]);
+            if (d2 > farD2) { farD2 = d2; nAx.subVectors(dirs[j], dirs[i]); }
+          }
+        }
+        span = Math.max(.12, Math.min(.34, span));
+        nAx.addScaledVector(nC, -nAx.dot(nC));
+        if (nAx.lengthSq() < 1e-5) {
+          nB.set(0, Math.abs(nC.y) > .75 ? 0 : 1, Math.abs(nC.y) > .75 ? 1 : 0);
+          nAx.crossVectors(nB, nC);
+        }
+        nAx.normalize();
+        const avgDec = Math.asin(Math.max(-1, Math.min(1, nC.y))) * 180 / Math.PI;
+        const nk = Math.max(0, Math.min(1, (avgDec + 12) / 24)), nt = nk * nk * (3 - 2 * nk);
+        const pn = NEB_N[ci % NEB_N.length], ps = NEB_S[ci % NEB_S.length];
+        const col1 = [ps[0][0] + (pn[0][0] - ps[0][0]) * nt, ps[0][1] + (pn[0][1] - ps[0][1]) * nt, ps[0][2] + (pn[0][2] - ps[0][2]) * nt];
+        const col2 = [ps[1][0] + (pn[1][0] - ps[1][0]) * nt, ps[1][1] + (pn[1][1] - ps[1][1]) * nt, ps[1][2] + (pn[1][2] - ps[1][2]) * nt];
+        nebQuads.push({ d: nC.clone(), s: Math.max(.20, Math.min(.44, span * 1.48)), r: (ci * 1.37) % 6.283, c1: col1, c2: col2, ph: ci * .73 + .21, br: .175 });
+        const shiftDir = nV.copy(nC).addScaledVector(nAx, (ci % 2 ? 1 : -1) * span * .38).normalize();
+        nebQuads.push({ d: shiftDir, s: Math.max(.16, Math.min(.36, span * 1.18)), r: (ci * 2.13 + 1.1) % 6.283, c1: col2, c2: col1, ph: ci * 1.19 + .85, br: .145 });
+      });
+      // North & South Celestial Pole aurora-nebula veils (safe [0,0,1] up-vector)
+      nebQuads.push({ d: new T.Vector3(0, 1, 0), s: .36, r: .42, c1: [.16, .48, .92], c2: [.36, .88, 1.0], ph: 3.1, br: .18 });
+      nebQuads.push({ d: new T.Vector3(0, -1, 0), s: .36, r: 2.15, c1: [.64, .26, .58], c2: [1.0, .66, .38], ph: 5.4, br: .18 });
+
+      const nq = nebQuads.length;
+      const cnPos = new Float32Array(nq * 12), cnLoc = new Float32Array(nq * 8), cnCol1 = new Float32Array(nq * 12),
+            cnCol2 = new Float32Array(nq * 12), cnSeed = new Float32Array(nq * 12), cnIdx = new Uint16Array(nq * 6);
+      const qCorners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+      for (let i = 0; i < nq; i++) {
+        const q = nebQuads[i], dc = q.d;
+        if (Math.abs(dc.y) > .75) nRu.set(0, 0, 1); else nRu.set(0, 1, 0);
+        nRt.crossVectors(nRu, dc).normalize();
+        nUp.crossVectors(dc, nRt);
+        const cr = Math.cos(q.r), sr = Math.sin(q.r), S = R_NEB * Math.tan(q.s);
+        nRx.copy(nRt).multiplyScalar(cr).addScaledVector(nUp, -sr);
+        nUy.copy(nRt).multiplyScalar(sr).addScaledVector(nUp, cr);
+        for (let k = 0; k < 4; k++) {
+          const lx = qCorners[k][0], ly = qCorners[k][1], vi = i * 4 + k;
+          nVp.copy(dc).multiplyScalar(R_NEB).addScaledVector(nRx, lx * S).addScaledVector(nUy, ly * S);
+          cnPos.set([nVp.x, nVp.y, nVp.z], vi * 3);
+          cnLoc.set([lx, ly], vi * 2);
+          cnCol1.set(q.c1, vi * 3);
+          cnCol2.set(q.c2, vi * 3);
+          cnSeed.set([q.ph, q.r, q.br], vi * 3);
+        }
+        const b0 = i * 4;
+        cnIdx.set([b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3], i * 6);
+      }
+      const cnGeo = new T.BufferGeometry();
+      cnGeo.setAttribute('position', new T.BufferAttribute(cnPos, 3));
+      cnGeo.setAttribute('aLocal', new T.BufferAttribute(cnLoc, 2));
+      cnGeo.setAttribute('aCol1', new T.BufferAttribute(cnCol1, 3));
+      cnGeo.setAttribute('aCol2', new T.BufferAttribute(cnCol2, 3));
+      cnGeo.setAttribute('aSeed', new T.BufferAttribute(cnSeed, 3));
+      cnGeo.setIndex(new T.BufferAttribute(cnIdx, 1));
+      const cnMat = new T.ShaderMaterial({
+        transparent: true, depthWrite: false, depthTest: false, side: T.DoubleSide, blending: T.AdditiveBlending,
+        uniforms: { uSpace: uSpace, uTime: uTime },
+        vertexShader: 'attribute vec2 aLocal;attribute vec3 aCol1,aCol2,aSeed;varying vec2 vLoc;varying vec3 vCol1,vCol2,vSeed;uniform float uSpace;' +
+          'void main(){vLoc=aLocal;vCol1=aCol1;vCol2=aCol2;vSeed=aSeed;if(uSpace<.002){gl_Position=vec4(2.,2.,2.,1.);return;}gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: 'uniform float uSpace,uTime;varying vec2 vLoc;varying vec3 vCol1,vCol2,vSeed;' +
+          'float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}' +
+          'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}' +
+          'float fbm(vec2 p){float s=0.,a=.52;for(int i=0;i<3;i++){s+=a*vn(p);p=p*2.03+vec2(3.1,-2.7);a*=.5;}return s;}' +
+          'void main(){float r=length(vLoc);if(r>.98||uSpace<.002)discard;' +
+          'float radMask=1.-smoothstep(.10,.96,r);' +
+          'float ca=cos(vSeed.y),sa=sin(vSeed.y);vec2 q=mat2(ca,-sa,sa,ca)*vLoc*vec2(1.,1.38);' +
+          'vec2 uv=q*2.4+vec2(vSeed.x*7.3,-vSeed.x*5.1);' +
+          'vec2 warp=vec2(fbm(uv+vec2(uTime*.016,0.)),fbm(uv+vec2(4.2,-uTime*.014)));' +
+          'float cloud=fbm(uv+warp*1.45);' +
+          'float wisp=smoothstep(.28,.82,fbm(uv*2.1-warp*1.9+vec2(uTime*.022,1.7)));' +
+          'float dust=(.35+.65*cloud)*(.52+.78*wisp);' +
+          'float alpha=radMask*radMask*dust*vSeed.z*uSpace;' +
+          'if(alpha<.002)discard;' +
+          'vec3 col=mix(vCol1,vCol2,clamp(wisp*.72+warp.x*.28,0.,1.));' +
+          'gl_FragColor=vec4(col*alpha,1.);}'
+      });
+      const constNebMesh = new T.Mesh(cnGeo, cnMat);
+      constNebMesh.renderOrder = -8; constNebMesh.frustumCulled = false; scene.add(constNebMesh);
+    }
+    let totStars = 0, totEdges = 0;
+    CON_DATA.forEach(c => { totStars += c.s.length; totEdges += c.e.length; });
+    const POLAR_SEGS = 36, totSegs = totEdges + POLAR_SEGS * 2;
+    const csPos = new Float32Array(totStars * 3), csCol = new Float32Array(totStars * 3),
+          csSz = new Float32Array(totStars), csPh = new Float32Array(totStars), csBr = new Float32Array(totStars);
+    const clPos = new Float32Array(totSegs * 6), clCol = new Float32Array(totSegs * 6), clAl = new Float32Array(totSegs * 2);
+    const hemiMix = decDeg => {
+      const k = Math.max(0, Math.min(1, (decDeg + 10) / 20)), t = k * k * (3 - 2 * k);
+      return [.96 + (.48 - .96) * t, .72 + (.78 - .72) * t, .52 + (1.0 - .52) * t];
+    };
+    let si = 0, ei = 0;
+    CON_DATA.forEach(c => {
+      const pts3 = c.s.map(st => raDecToVec(st[0], st[1]));
+      c.s.forEach((st, idx) => {
+        const v = pts3[idx], tc = tintRGB[st[3]] || tintRGB.W, hc = hemiMix(st[1]);
+        csPos.set(v, si * 3);
+        csCol.set([tc[0] * .74 + hc[0] * .26, tc[1] * .74 + hc[1] * .26, tc[2] * .74 + hc[2] * .26], si * 3);
+        const magClamped = Math.max(-1.5, Math.min(5.5, st[2]));
+        csSz[si] = Math.max(3.8, Math.min(13.5, 11.4 - magClamped * 1.48));
+        csPh[si] = R() * 6.283;
+        csBr[si] = Math.max(0, Math.min(1, (2.2 - magClamped) / 3.4));
+        si++;
+      });
+      c.e.forEach(edge => {
+        const a = edge[0], b = edge[1], pa = pts3[a], pb = pts3[b];
+        const ca = hemiMix(c.s[a][1]), cb = hemiMix(c.s[b][1]);
+        clPos.set([pa[0], pa[1], pa[2], pb[0], pb[1], pb[2]], ei * 6);
+        clCol.set([ca[0], ca[1], ca[2], cb[0], cb[1], cb[2]], ei * 6);
+        clAl[ei * 2] = .23; clAl[ei * 2 + 1] = .23;
+        ei++;
+      });
+    });
+    // Subtle North (+87.2°) & South (-87.2°) Celestial Pole guide rings (36 segments each)
+    [87.2, -87.2].forEach(decDeg => {
+      const col = decDeg > 0 ? [.48, .78, 1.0] : [.96, .72, .52];
+      for (let k = 0; k < POLAR_SEGS; k++) {
+        const pa = raDecToVec(k * 24 / POLAR_SEGS, decDeg), pb = raDecToVec((k + 1) * 24 / POLAR_SEGS, decDeg);
+        clPos.set([pa[0], pa[1], pa[2], pb[0], pb[1], pb[2]], ei * 6);
+        clCol.set([col[0], col[1], col[2], col[0], col[1], col[2]], ei * 6);
+        clAl[ei * 2] = .16; clAl[ei * 2 + 1] = .16;
+        ei++;
+      }
+    });
+    const clGeo = new T.BufferGeometry();
+    clGeo.setAttribute('position', new T.BufferAttribute(clPos, 3));
+    clGeo.setAttribute('aCol', new T.BufferAttribute(clCol, 3));
+    clGeo.setAttribute('aAlpha', new T.BufferAttribute(clAl, 1));
+    const clMat = new T.ShaderMaterial({
+      transparent: true, depthWrite: false, depthTest: false, blending: T.AdditiveBlending,
+      uniforms: { uSpace: uSpace },
+      vertexShader: 'attribute vec3 aCol;attribute float aAlpha;varying vec3 vCol;varying float vA;uniform float uSpace;' +
+        'void main(){vCol=aCol;vA=aAlpha;if(uSpace<.002){gl_Position=vec4(2.,2.,2.,1.);return;}gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: 'uniform float uSpace;varying vec3 vCol;varying float vA;void main(){gl_FragColor=vec4(vCol*(vA*uSpace),1.);}'
+    });
+    const constLines = new T.LineSegments(clGeo, clMat);
+    constLines.renderOrder = -7; constLines.frustumCulled = false; scene.add(constLines);
+
+    const csGeo = new T.BufferGeometry();
+    csGeo.setAttribute('position', new T.BufferAttribute(csPos, 3));
+    csGeo.setAttribute('aCol', new T.BufferAttribute(csCol, 3));
+    csGeo.setAttribute('aSize', new T.BufferAttribute(csSz, 1));
+    csGeo.setAttribute('aPhase', new T.BufferAttribute(csPh, 1));
+    csGeo.setAttribute('aBright', new T.BufferAttribute(csBr, 1));
+    const csMat = new T.ShaderMaterial({
+      transparent: true, depthWrite: false, depthTest: false, blending: T.AdditiveBlending,
+      uniforms: { uSpace: uSpace, uTime: uTime, uPR: uPR },
+      vertexShader: 'attribute vec3 aCol;attribute float aSize,aPhase,aBright;varying vec3 vCol;varying float vTw,vBr;uniform float uSpace,uTime,uPR;' +
+        'void main(){vCol=aCol;vBr=aBright;vTw=.86+.14*sin(uTime*2.1+aPhase);if(uSpace<.002){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;return;}' +
+        'gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(aSize*uPR,2.4,24.*uPR);}',
+      fragmentShader: 'uniform float uSpace;varying vec3 vCol;varying float vTw,vBr;' +
+        'void main(){vec2 p=gl_PointCoord-.5;float d=length(p);if(d>.5)discard;' +
+        'float core=exp(-d*d*44.)*(1.05+vBr*.55)+exp(-d*11.)*(.22+vBr*.20);' +
+        'float spike=smoothstep(.45,1.,vBr)*(exp(-abs(p.y)*34.)*exp(-abs(p.x)*6.)+exp(-abs(p.x)*34.)*exp(-abs(p.y)*6.))*.48;' +
+        'gl_FragColor=vec4(vCol*((core+spike)*vTw*uSpace),1.);}'
+    });
+    const constStars = new T.Points(csGeo, csMat);
+    constStars.renderOrder = -6; constStars.frustumCulled = false; scene.add(constStars);
+  }
 }
 
 /* ---------------- Lights ---------------- */
@@ -6269,7 +6616,6 @@ bar.addEventListener('click', e => {
   if (g === 'shake') { askMotion(); shake(1); }
   else if (g === 'go') goSpace();
   else if (g === 'back') goBack();
-  else if (g === 'card') { if (cb.onCard) cb.onCard(); }
   else if (g === 'close') close();
 });
 
@@ -6296,7 +6642,7 @@ cv.addEventListener('pointermove', e => {
   const sg = mode === 'A' ? 1 : -1;
   yaw += dx * .0065 * sg; vyaw = vyaw * .5 + dx * .0065 * sg * 60 * .5;
   if (mode === 'A') pitch = Math.max(-.85, Math.min(.2, pitch - dy * .005));
-  else pitch = Math.max(-1.15, Math.min(1.25, pitch + dy * .005));
+  else pitch = Math.max(-1.50, Math.min(1.50, pitch + dy * .005));
 });
 const pup = e => {
   const had = pts.delete(e.pointerId);
